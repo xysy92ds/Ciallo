@@ -17,7 +17,7 @@ Ciallo（原 Arkstar Lite）保留 Arkstar Host 的框架宿主能力，但去�
 
 ## 安装
 
-APK 在 Release 里；也可以直接安装本地已构建的 `Ciallo.apk`。
+APK 在 [Releases](https://github.com/xysy92ds/Ciallo/releases/tag/v1.0.0) 里；也可以直接安装本地已构建的 `Ciallo.apk`。
 
 - 版本：Ciallo 1.0.0（versionCode 3000）
 - 签名：debug 本地签名（与 Arkstar Lite 2.x 同一证书）

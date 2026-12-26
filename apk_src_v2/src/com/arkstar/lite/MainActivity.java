@@ -388,7 +388,12 @@ public class MainActivity extends Activity {
     };
 
     private void applySavedAppIcon() {
-        int idx = getSharedPreferences("ciallo", MODE_PRIVATE).getInt("app_icon", 2);
+        android.content.SharedPreferences sp = getSharedPreferences("ciallo", MODE_PRIVATE);
+        if (!sp.contains("app_icon")) {
+            // 首次安装：使用 manifest 默认的第三个图标（雪白），不做额外切换
+            return;
+        }
+        int idx = sp.getInt("app_icon", 2);
         if (idx < 0 || idx >= ICON_ALIASES.length) idx = 2;
         applyAppIcon(idx, false);
     }
@@ -399,10 +404,13 @@ public class MainActivity extends Activity {
             for (int i = 0; i < ICON_ALIASES.length; i++) {
                 android.content.ComponentName cn = new android.content.ComponentName(
                         getPackageName(), getPackageName() + ICON_ALIASES[i]);
-                pm.setComponentEnabledSetting(cn,
-                        i == index
-                                ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                                : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                int want = i == index
+                        ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                if (pm.getComponentEnabledSetting(cn) == want) {
+                    continue;
+                }
+                pm.setComponentEnabledSetting(cn, want,
                         android.content.pm.PackageManager.DONT_KILL_APP);
             }
             if (toast) {
