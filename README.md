@@ -15,6 +15,14 @@ Ciallo（原 Arkstar Lite）保留 Arkstar Host 的框架宿主能力，但去�
 - **外观**：四套角色主题（晴空 / 桃桃 / 雪白 / 暖阳），默认第三套「雪白」。设置里「主题与图标」可同时切换界面配色和桌面图标（四套图标随包内置）。
 - **名字/图标**：应用显示名已改为 Ciallo；内部包名保持 `com.arkstar.lite`、签名保持不变，因此旧版 Arkstar Lite 可直接覆盖安装，无需卸载，QQ 登录、模型 Key、框架数据都保留。
 
+## 主题
+
+| 晴空 | 桃桃 | 雪白（默认） | 暖阳 |
+|:---:|:---:|:---:|:---:|
+| ![晴空](apk_src_v2/res/mipmap-xxxhdpi/ic_ciallo_blue.png) | ![桃桃](apk_src_v2/res/mipmap-xxxhdpi/ic_ciallo_pink.png) | ![雪白](apk_src_v2/res/mipmap-xxxhdpi/ic_ciallo_snow.png) | ![暖阳](apk_src_v2/res/mipmap-xxxhdpi/ic_ciallo_gold.png) |
+
+在「设置 → 主题与图标」里选择，界面配色和桌面图标会一起切换；每套主题有不同的小粒子特效。
+
 ## 安装
 
 APK 在 [Releases](https://github.com/xysy92ds/Ciallo/releases/tag/v1.0.0) 里；也可以直接安装本地已构建的 `Ciallo.apk`。
