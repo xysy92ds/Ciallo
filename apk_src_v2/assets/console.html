@@ -1,0 +1,2932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ciallo</title>
+<style>
+:root,body.theme-snow{
+  --bg:#f6f8ff; --hero1:#eef2ff; --hero2:#fff6ee; --card:#ffffff; --card2:#f8faff;
+  --field:#f8faff; --pre:#f7f9ff; --line:#e2e8f6; --line-soft:#edf1fa;
+  --txt:#273044; --dim:#7c859d; --ok:#22b389; --warn:#d9971f; --bad:#e95768;
+  --ok-soft:#e3f8f1; --warn-soft:#fff4d9; --bad-soft:#ffe9ec;
+  --accent:#7b8cff; --accent-strong:#6476f4; --accent-soft:#e5eaff; --accent2:#ffcf8a; --on-accent:#ffffff;
+  --toast-bg:#ffffff; --dot-off:#c3cbe0; --radius:14px;
+  --shadow:0 8px 26px rgba(108,128,186,.12); --shadow-sm:0 2px 8px rgba(108,128,186,.08);
+}
+body.theme-blue{
+  --bg:#eef8ff; --hero1:#def2ff; --hero2:#f3fcff; --card:#ffffff; --card2:#f5fbff;
+  --field:#f6fbff; --pre:#f2f9ff; --line:#d6e9f7; --line-soft:#e6f3fb;
+  --txt:#15324c; --dim:#6987a2; --ok:#17b391; --warn:#d6941e; --bad:#e75869;
+  --ok-soft:#e0f8f2; --warn-soft:#fff4d9; --bad-soft:#ffe8ec;
+  --accent:#2e9de8; --accent-strong:#1b8edb; --accent-soft:#dff1ff; --accent2:#ffd36b; --on-accent:#ffffff;
+  --toast-bg:#ffffff; --dot-off:#b5cedf;
+  --shadow:0 8px 26px rgba(64,128,176,.14); --shadow-sm:0 2px 8px rgba(64,128,176,.1);
+}
+body.theme-pink{
+  --bg:#fff2f9; --hero1:#ffe2f0; --hero2:#fff7fb; --card:#ffffff; --card2:#fff8fc;
+  --field:#fff8fc; --pre:#fff7fb; --line:#f5dbe9; --line-soft:#fcebf4;
+  --txt:#4a2438; --dim:#9c778b; --ok:#1eb38c; --warn:#d8961e; --bad:#e95570;
+  --ok-soft:#e1f8f1; --warn-soft:#fff4d9; --bad-soft:#ffe8ee;
+  --accent:#ef5d9a; --accent-strong:#e24a8b; --accent-soft:#ffe1ef; --accent2:#ffd36b; --on-accent:#ffffff;
+  --toast-bg:#ffffff; --dot-off:#e3becf;
+  --shadow:0 8px 26px rgba(188,98,140,.14); --shadow-sm:0 2px 8px rgba(188,98,140,.1);
+}
+body.theme-gold{
+  --bg:#fff7e8; --hero1:#ffedc0; --hero2:#fff8ee; --card:#ffffff; --card2:#fffbf3;
+  --field:#fffbf3; --pre:#fffaf0; --line:#f0e1c3; --line-soft:#f9efdc;
+  --txt:#4a3416; --dim:#a08a64; --ok:#1fb28b; --warn:#cf8a15; --bad:#e75568;
+  --ok-soft:#e1f8f1; --warn-soft:#fff1cf; --bad-soft:#ffe8ec;
+  --accent:#e9a020; --accent-strong:#d68e0e; --accent-soft:#ffefc7; --accent2:#8fbcff; --on-accent:#ffffff;
+  --toast-bg:#ffffff; --dot-off:#ddcba7;
+  --shadow:0 8px 26px rgba(172,128,54,.14); --shadow-sm:0 2px 8px rgba(172,128,54,.1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:14px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(340px 240px at 8% -4%, var(--accent-soft) 0%, transparent 72%),
+    radial-gradient(300px 220px at 100% 12%, var(--hero2) 0%, transparent 70%),
+    radial-gradient(280px 260px at 50% 108%, var(--accent-soft) 0%, transparent 72%);
+  opacity:.8}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient i{position:absolute;top:100%;font-style:normal;font-weight:700;color:var(--accent);
+  opacity:0;text-shadow:0 0 14px var(--accent-soft);animation:petalRise linear infinite}
+body.theme-snow .ambient i{animation-name:snowFall;color:var(--accent)}
+body.theme-gold .ambient i{animation-name:starTwinkle;color:var(--accent);top:auto}
+body.theme-pink .ambient i{animation-name:petalRise;color:var(--accent)}
+body.theme-blue .ambient i{animation-name:bubbleRise;color:var(--accent)}
+@keyframes petalRise{
+  0%{transform:translate(0,20px) rotate(0deg) scale(.8);opacity:0}
+  12%{opacity:.45} 50%{transform:translate(22px,-45vh) rotate(140deg) scale(1)}
+  88%{opacity:.36} 100%{transform:translate(-18px,-110vh) rotate(300deg) scale(.85);opacity:0}
+}
+@keyframes bubbleRise{
+  0%{transform:translate(0,20px) scale(.6);opacity:0}
+  15%{opacity:.34} 70%{opacity:.28} 100%{transform:translate(14px,-112vh) scale(1.15);opacity:0}
+}
+@keyframes snowFall{
+  0%{top:-6%;transform:translate(0,0) rotate(0deg);opacity:0}
+  12%{opacity:.5} 100%{top:108%;transform:translate(26px,0) rotate(200deg);opacity:0}
+}
+@keyframes starTwinkle{
+  0%,100%{transform:scale(.7) rotate(0deg);opacity:.12}
+  50%{transform:scale(1.18) rotate(25deg);opacity:.52}
+}
+header{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px 11px;
+  background:linear-gradient(135deg,var(--hero1),var(--hero2) 70%,var(--bg));
+  border-bottom:1px solid var(--line-soft);box-shadow:0 4px 18px rgba(100,120,170,.06)}
+header .avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;
+  box-shadow:0 3px 12px var(--accent-soft);background:#fff}
+header .brand{display:flex;flex-direction:column;min-width:0}
+header .htitle{font-size:18px;font-weight:760;letter-spacing:.35px;line-height:1.18;color:var(--txt)}
+header .htag{font-size:10.5px;letter-spacing:.8px;color:var(--accent-strong);opacity:.9;margin-top:1px}
+header .hsub{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;
+  font-size:12px;color:var(--dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dot-off);flex:none;transition:background .2s}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulseDot 1.8s ease-out infinite}
+.dot.warn{background:var(--warn)} .dot.off{background:var(--dot-off)}
+.dot.bad{background:var(--bad)}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(34,179,137,.35)} 70%{box-shadow:0 0 0 7px rgba(34,179,137,0)} 100%{box-shadow:0 0 0 0 rgba(34,179,137,0)}}
+main{position:relative;z-index:1;flex:1;overflow-y:auto;padding:12px 12px 22px;overscroll-behavior:contain}
+.view{display:none} .view.on{display:block;animation:viewIn .22s ease-out}
+@keyframes viewIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);position:relative}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card h2{font-size:15px;font-weight:680;margin:0;letter-spacing:.1px}
+.card h2.spaced{margin-top:16px}
+.hint{font-size:12px;color:var(--dim);line-height:1.65;margin:4px 0}
+.muted{font-size:12px;color:var(--dim);margin-top:6px;word-break:break-word}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);color:var(--dim);vertical-align:middle;white-space:nowrap;background:var(--card2)}
+.badge.ok{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.badge.warn{color:var(--warn);border-color:var(--warn-soft);background:var(--warn-soft)}
+.badge.bad{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;
+  font-size:13px;border-bottom:1px solid var(--line-soft)}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--dim);flex:none}
+.kv .v{text-align:right;word-break:break-all}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:9px 13px;font-size:13px;cursor:pointer;
+  transition:transform .12s ease,box-shadow .15s ease,background .15s ease,border-color .15s ease,opacity .15s}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent-strong));border-color:transparent;
+  color:var(--on-accent);font-weight:650;box-shadow:0 4px 14px var(--accent-soft)}
+button.ghost{background:transparent}
+button.danger{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
+button.link{background:transparent;border:0;color:var(--accent-strong);padding:4px 6px;font-size:12px;font-weight:600}
+button:disabled{opacity:.45}
+button:active{transform:scale(.97);opacity:.86}
+button.primary:hover{box-shadow:0 6px 18px var(--accent-soft)}
+input,select,textarea{width:100%;font:inherit;color:var(--txt);background:var(--field);
+  border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:14px;margin-top:5px;
+  transition:border-color .15s,box-shadow .15s,background .15s}
+label{display:block;font-size:12px;color:var(--dim);margin-top:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none;background:var(--card)}
+select{width:auto;flex:1;min-width:120px;margin-top:0}
+.mt0{margin-top:0}
+.row{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card2)}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)} .pill.warn{color:var(--warn)}
+.banner{display:flex;align-items:center;gap:10px;justify-content:space-between;
+  border:1px solid var(--warn-soft);background:var(--warn-soft);
+  color:var(--warn);border-radius:var(--radius);padding:11px 13px;margin-bottom:12px;font-size:13px;
+  box-shadow:var(--shadow-sm)}
+.banner button{margin-left:auto;flex:none}
+.qrbox{margin-top:10px;text-align:center}
+.qrbox img{width:220px;height:220px;max-width:80vw;background:#fff;border-radius:12px;padding:8px;display:none;
+  box-shadow:var(--shadow-sm)}
+.qrph{display:none;width:220px;height:220px;max-width:80vw;margin:0 auto;border:1px dashed var(--line);
+  border-radius:12px;color:var(--dim);font-size:13px;align-items:center;justify-content:center;
+  text-align:center;padding:12px;white-space:pre-line;background:var(--card2)}
+.qrphase{font-size:13px;margin-top:8px}
+.fwcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;
+  background:var(--card2);box-shadow:var(--shadow-sm)}
+.fwhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fwname{font-size:14.5px;font-weight:660}
+.fwver{font-size:11.5px;color:var(--dim)}
+.fwdesc{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.55}
+.fwmeta{font-size:12px;color:var(--dim);margin-top:6px;word-break:break-word}
+.fwerr{font-size:12px;color:var(--bad);margin-top:6px;word-break:break-word}
+.fwbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fwbtns button{padding:7px 11px;font-size:12.5px}
+.fwempty{font-size:12px;color:var(--dim);padding:10px 0}
+.fwlog{margin-top:10px}
+.fwlog pre,.logbox{white-space:pre-wrap;word-break:break-all;background:var(--pre);
+  border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11.5px;
+  line-height:1.5;max-height:260px;overflow:auto;margin:6px 0 0;color:var(--txt)}
+.fwcfg{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.fwgroup{margin-top:10px}
+.fwgtitle{font-size:13px;font-weight:650;margin-top:8px}
+.fwhint{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+.fwcfgerr{font-size:12px;color:var(--bad);margin-top:6px}
+.fwcfgbtns{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.fwcfg .save{background:linear-gradient(135deg,var(--accent),var(--accent-strong));border-color:transparent;color:var(--on-accent)}
+.fwswrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.sw{width:40px;height:22px;border-radius:99px;background:var(--line);position:relative;display:inline-block;flex:none;transition:background .15s}
+.sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .18s}
+.sw.on{background:var(--accent)} .sw.on i{transform:translateX(18px)}
+details summary{cursor:pointer;font-size:12.5px;color:var(--accent-strong);outline:none;margin-top:6px;font-weight:600}
+.importrow{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-top:8px;
+  display:flex;align-items:center;gap:8px;background:var(--card)}
+.importrow .info{flex:1;min-width:0;font-size:12px;color:var(--dim)}
+.importrow .info b{color:var(--txt);font-size:13px;font-weight:600}
+.seg{display:flex;gap:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:5px;box-shadow:var(--shadow-sm)}
+.seg button{flex:1;padding:9px 6px;font-size:13px;border:0;background:transparent;box-shadow:none}
+.seg button.on{background:var(--accent-soft);color:var(--accent-strong);font-weight:680}
+.mkpane{display:none} .mkpane.on{display:block}
+.search{display:flex;gap:8px;margin-top:8px}
+.search input{flex:1;margin-top:0}
+.pmmrow{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:9px;background:var(--card2)}
+.pmmhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pmmname{font-size:13.5px;font-weight:600;word-break:break-all}
+.pmmmeta{font-size:11.5px;color:var(--dim);margin-top:3px}
+.pmmdesc{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.55;word-break:break-word}
+.pminst{margin-top:8px;padding:7px 12px;font-size:12.5px}
+.pminst.done{opacity:.6}
+.pmmsg{font-size:12px;margin-top:6px;color:var(--dim)}
+.pmmsg.ok{color:var(--ok)} .pmmsg.err{color:var(--bad)} .pmmsg.warn{color:var(--warn)}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.pager span{font-size:12px;color:var(--dim)}
+.pmdetails{margin-top:4px}
+.pmlog{white-space:pre-wrap;font-size:11px;background:var(--pre);border:1px solid var(--line);border-radius:9px;padding:8px;max-height:160px;overflow:auto}
+.pmrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--card2)}
+.pmtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pmname{font-size:13px;font-weight:600;word-break:break-all}
+.pmver{font-size:11px;color:var(--dim)}
+.pmmeta2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:4px}
+.pmbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pmbtns button{padding:6px 10px;font-size:12px}
+.pmbtns .del{color:var(--bad)}
+nav.tabs{position:relative;z-index:2;flex:none;display:flex;gap:4px;border-top:1px solid var(--line-soft);
+  background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -4px 18px rgba(100,120,170,.06)}
+nav.tabs button{flex:1;border:0;background:transparent;color:var(--dim);font-size:13px;padding:9px 4px;border-radius:11px;box-shadow:none;font-weight:600}
+nav.tabs button.on{color:var(--accent-strong);background:var(--accent-soft)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(8px);
+  background:var(--toast-bg);border:1px solid var(--line);color:var(--txt);padding:9px 15px;
+  border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99;max-width:86vw;text-align:center;
+  box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(60,50,90,.32);display:none;align-items:center;
+  justify-content:center;padding:20px;z-index:120;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.modalbox{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px;width:100%;max-width:340px;box-shadow:var(--shadow)}
+.modaltext{font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.modalbox .actions{justify-content:flex-end}
+.ka-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.ka-row:last-child{border-bottom:0}
+.ka-row .name{flex:1;color:var(--dim)}
+.ka-row .val{font-size:12px}
+.ka-row .val.ok{color:var(--ok)} .ka-row .val.bad{color:var(--warn)}
+pre.logbox{margin-top:8px}
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.theme-card{position:relative;border:2px solid var(--line);border-radius:13px;padding:5px 4px 7px;
+  background:var(--card2);text-align:center;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;box-shadow:none}
+.theme-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;pointer-events:none}
+.theme-card span{display:block;font-size:12px;margin-top:5px;color:var(--dim);font-weight:600}
+.theme-card.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);transform:translateY(-1px);background:var(--card)}
+.theme-card.on span{color:var(--accent-strong)}
+.theme-card .pick{position:absolute;top:9px;right:9px;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:11px;line-height:18px;display:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.theme-card.on .pick{display:block}
+.theme-card:active{transform:scale(.97)}
+.theme-note{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.6}
+body.theme-snow header .avatar{animation:breathe 3.6s ease-in-out infinite}
+body.theme-pink header .avatar{animation:breathe 2.8s ease-in-out infinite}
+body.theme-blue header .avatar{animation:breathe 4.2s ease-in-out infinite}
+body.theme-gold header .avatar{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 3px 14px var(--accent-soft)}50%{box-shadow:0 3px 22px var(--accent2)}}
+.card:hover{box-shadow:0 10px 30px rgba(108,128,186,.15)}
+@media (prefers-reduced-motion:reduce){
+  .ambient{display:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+</style>
+</head>
+<body class="theme-snow">
+<div class="ambient" id="ambient" aria-hidden="true"></div>
+<header>
+  <img class="avatar" id="theme-avatar" src="themes/snow.jpg" alt="">
+  <div class="brand">
+    <div class="htitle">Ciallo</div>
+    <div class="htag">轻量框架宿主</div>
+  </div>
+  <div class="hsub"><span class="dot off" id="head-dot"></span><span id="head-state">连接中…</span></div>
+</header>
+
+<main id="main">
+  <!-- ===================== 框架页 ===================== -->
+  <section class="view on" id="view-fw">
+    <div id="model-banner" class="banner" style="display:none">
+      <span>还没有配置模型 Key，框架里的机器人不会回复。</span>
+      <button class="primary" id="banner-model-btn">去设置</button>
+    </div>
+
+    <div class="card" id="qq-card">
+      <div class="card-head"><h2>QQ 登录</h2><span class="badge" id="qq-badge">读取中</span></div>
+      <div class="kv"><span class="k">协议端</span><span class="v" id="qq-proto">—</span></div>
+      <div class="kv"><span class="k">登录账号</span><span class="v" id="qq-account">—</span></div>
+      <div class="kv"><span class="k">消息通道</span><span class="v" id="qq-port">—</span></div>
+      <div class="muted" id="qq-err" style="display:none"></div>
+
+      <div id="qq-actions" class="actions">
+        <button class="primary" id="qq-login-btn">扫码登录</button>
+        <button class="ghost" id="proto-restart-btn">重启协议端</button>
+      </div>
+
+      <div id="qq-qr-area" style="display:none">
+        <div class="qrbox">
+          <img id="qr-img" alt="QQ 登录二维码" onerror="qrImgError()">
+          <div class="qrph" id="qr-ph">尚未生成二维码</div>
+          <div class="qrphase" id="qr-phase">—</div>
+          <div class="muted" id="qr-stat"></div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button class="primary" id="qr-refresh">换一张码</button>
+          <button class="ghost" id="qr-close">收起</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>后台保活</h2><button class="link" id="ka-refresh">刷新</button></div>
+      <div id="ka-list"><div class="fwempty">读取中…</div></div>
+      <div class="actions">
+        <button id="ka-battery">关闭电池优化</button>
+        <button id="ka-autostart">自启动设置</button>
+        <button id="ka-appsettings">应用设置</button>
+        <button id="ka-data">后台流量设置</button>
+        <button id="ka-start" class="primary" style="display:none">启动服务</button>
+      </div>
+      <div class="muted" id="ka-msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>框架</h2>
+        <span class="badge" id="fw-count"></span>
+        <button class="link" id="fw-refresh" style="margin-left:auto">刷新</button>
+      </div>
+      <div class="hint" style="margin-top:0">一次只允许一个框架接入 QQ，保证同一个 QQ 不会出现两个机器人在回复。切换时会提示并先停掉正在运行的框架。</div>
+      <div id="fw-prov" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card2)">
+        <div class="muted" id="fw-prov-text" style="margin:0">正在准备内置框架…</div>
+      </div>
+      <div id="fw-list"></div>
+      <details id="fw-import-details" style="margin-top:10px">
+        <summary>导入框架包 / 本地安装</summary>
+        <div class="hint">把 .fwpkg 放到 Download/Ciallo/ 目录，或点「选择框架包」。导入后会在列表中出现，点启动即可。</div>
+        <div class="actions">
+          <button class="ghost" id="fw-pick">选择框架包</button>
+          <button class="ghost" id="fw-scan">刷新可导入</button>
+        </div>
+        <div id="fw-import-list"></div>
+        <div class="fwempty" id="fw-import-msg"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 插件页 ===================== -->
+  <section class="view" id="view-market">
+    <div class="seg">
+      <button class="on" data-mk="astrbot">AstrBot 市场</button>
+      <button data-mk="koishi">Koishi 市场</button>
+      <button data-mk="local">本地导入</button>
+    </div>
+
+    <div class="mkpane on" id="mk-pane-astrbot">
+      <div class="card">
+        <div class="card-head"><h2>AstrBot 插件市场</h2><span class="badge" id="pm-market-note"></span></div>
+        <div class="hint" style="margin-top:0">来源：AstrBot 官方市场。AstrBot 正在运行时由它安装；未运行时由宿主代装，重启框架后生效。</div>
+        <div class="search">
+          <input id="pm-q" type="search" placeholder="搜索插件：名称 / 作者 / 关键词" autocomplete="off" spellcheck="false">
+          <button type="button" id="pm-search">搜索</button>
+        </div>
+        <div class="muted" id="pm-market-msg"></div>
+        <div id="pm-market-list"><div class="fwempty">读取中…</div></div>
+        <div class="pager" id="pm-pager" style="display:none">
+          <button type="button" id="pm-prev">上一页</button>
+          <span id="pm-pageinfo">—</span>
+          <button type="button" id="pm-next">下一页</button>
+        </div>
+        <div class="actions"><button class="link" id="pm-open-panel">打开 AstrBot 面板</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>已安装的 AstrBot 插件</h2><span class="badge" id="pm-installed-note"></span><button class="link" id="pm-refresh" style="margin-left:auto">刷新</button></div>
+        <div id="pm-installed"><div class="fwempty">读取中…</div></div>
+      </div>
+    </div>
+
+    <div class="mkpane" id="mk-pane-koishi">
+      <div class="card">
+        <div class="card-head"><h2>Koishi 插件市场</h2><span class="badge" id="km-note"></span></div>
+        <div class="hint" style="margin-top:0">来源：Koishi 官方市场（服务器在境外，国内直连可能失败，需要代理；4GB 设备建议只装 1~2 个插件）。安装后自动重启 Koishi。</div>
+        <div class="search">
+          <input id="km-q" type="search" placeholder="搜索 Koishi 插件：包名 / 关键词" autocomplete="off" spellcheck="false">
+          <button type="button" id="km-search">搜索</button>
+        </div>
+        <div class="muted" id="km-msg"></div>
+        <div id="km-list"><div class="fwempty">读取中…</div></div>
+        <div class="pager" id="km-pager" style="display:none">
+          <button type="button" id="km-prev">上一页</button>
+          <span id="km-pageinfo">—</span>
+          <button type="button" id="km-next">下一页</button>
+        </div>
+        <div class="actions">
+          <button class="link" id="km-open-panel">打开 Koishi 面板</button>
+          <button class="link" id="km-local">本地导入框架包</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>已安装的 Koishi 插件</h2><span class="badge" id="km-installed-note"></span></div>
+        <div id="km-installed"><div class="fwempty">读取中…</div></div>
+      </div>
+    </div>
+
+    <div class="mkpane" id="mk-pane-local">
+      <div class="card">
+        <div class="card-head"><h2>本地导入框架包</h2></div>
+        <div class="hint" style="margin-top:0">把 .fwpkg 放到 Download/Ciallo/ 目录，或点「选择框架包」。和上面的市场安装互不影响。</div>
+        <div class="actions">
+          <button class="ghost" id="mk-pick">选择框架包</button>
+          <button class="ghost" id="mk-scan">刷新可导入</button>
+        </div>
+        <div id="mk-import-list"></div>
+        <div class="fwempty" id="mk-import-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 设置页 ===================== -->
+  <section class="view" id="view-settings">
+    <div class="card" id="theme-card">
+      <div class="card-head"><h2>主题与图标</h2><span class="badge" id="theme-badge">雪白</span></div>
+      <div class="hint" style="margin-top:0">选一个喜欢的角色：应用内配色和桌面图标一起切换。默认「雪白」。</div>
+      <div class="theme-grid" id="theme-grid"></div>
+      <div class="theme-note">切换后桌面图标可能要几秒才刷新；如果没变化，回桌面等一等或重新打开一次应用。</div>
+    </div>
+    <div class="card" id="model-card">
+      <div class="card-head"><h2>模型接入</h2><span class="badge" id="model-badge">读取中</span></div>
+      <div class="hint" style="margin-top:0">只在这里配置一次。启动 AstrBot 等框架时会自动写入该模型；个别框架也可以在「框架 → 设置」里单独改。</div>
+      <div class="actions" id="model-presets">
+        <button class="ghost" data-model-preset="deepseek">DeepSeek</button>
+        <button class="ghost" data-model-preset="siliconflow">硅基流动</button>
+        <button class="ghost" data-model-preset="openai">OpenAI</button>
+        <button class="ghost" data-model-preset="custom">自定义</button>
+      </div>
+      <label>接口地址</label>
+      <input id="model-url" placeholder="https://api.deepseek.com/chat/completions" autocomplete="off" spellcheck="false">
+      <label>API Key</label>
+      <input id="model-key" type="password" placeholder="留空表示不修改已保存的 Key" autocomplete="new-password" spellcheck="false">
+      <label>模型名</label>
+      <input id="model-name" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+      <div class="actions">
+        <button class="ghost" id="model-detect">检测可用模型</button>
+      </div>
+      <div id="model-detect-wrap" style="display:none">
+        <label>服务商返回的可用模型</label>
+        <select id="model-detect-select"></select>
+      </div>
+      <div class="muted" id="model-detect-msg"></div>
+      <div class="muted" id="model-state"></div>
+      <div class="actions">
+        <button class="primary" id="model-save">保存</button>
+        <button class="ghost" id="model-test">测试连接</button>
+      </div>
+      <div class="muted" id="model-msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>备份与恢复</h2></div>
+      <div class="hint" style="margin-top:0">备份的是本应用的配置（模型 Key 等）。恢复只写回配置，不会覆盖框架里的插件和数据。</div>
+      <div class="actions">
+        <button class="ghost" id="backup-btn">立即备份</button>
+        <button class="ghost danger" id="restore-btn">从最新备份恢复</button>
+      </div>
+      <div class="muted" id="backup-info"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>日志</h2></div>
+      <div class="actions" style="margin-top:0">
+        <select id="log-select"></select>
+        <button class="ghost" id="log-refresh">刷新</button>
+        <button class="ghost" id="log-copy">复制</button>
+      </div>
+      <div class="muted" id="log-hint"></div>
+      <pre class="logbox" id="log-box">（暂无日志）</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>关于</h2></div>
+      <div class="kv"><span class="k">版本</span><span class="v" id="about-ver">—</span></div>
+      <div class="kv"><span class="k">设备</span><span class="v" id="about-dev">—</span></div>
+      <div class="kv"><span class="k">说明</span><span class="v">只保留宿主与框架管理</span></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab on" data-v="fw">框架</button>
+  <button class="tab" data-v="market">插件</button>
+  <button class="tab" data-v="settings">设置</button>
+</nav>
+
+<div id="toast"></div>
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="modaltext" id="modal-text"></div>
+    <div class="actions">
+      <button class="ghost" id="modal-cancel">取消</button>
+      <button class="primary" id="modal-ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Ciallo 控制台（精简版）
+   只保留：QQ 登录 / 框架管理 / 插件市场 / 模型接入 / 保活 / 备份 / 日志
+   ============================================================ */
+var B = (typeof Android !== "undefined") ? Android : null;
+
+function $(id){ return document.getElementById(id); }
+function call(n){
+  if (!B || typeof B[n] !== "function") return null;
+  try {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return B[n].apply(B, args);
+  } catch (e) { return null; }
+}
+function fwJson(v){
+  if (v == null) return null;
+  if (typeof v === "object") return v;
+  try { return JSON.parse(String(v)); } catch (e) { return null; }
+}
+function fwEsc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&quot;";
+  });
+}
+function fwIsArr(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
+function fwHasBridge(name){
+  try { return !!(B && typeof B[name] === "function"); } catch (e) { return false; }
+}
+function toast(msg, ms){
+  var el = $("toast");
+  if (!el) return;
+  el.textContent = String(msg == null ? "" : msg);
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2000);
+}
+var _modalResolve = null;
+function askConfirm(text, okLabel, cancelLabel){
+  return new Promise(function (resolve) {
+    _modalResolve = resolve;
+    $("modal-text").textContent = text || "";
+    $("modal-ok").textContent = okLabel || "确定";
+    $("modal-cancel").textContent = cancelLabel || "取消";
+    $("modal").classList.add("on");
+  });
+}
+function closeModal(ok){
+  $("modal").classList.remove("on");
+  var r = _modalResolve; _modalResolve = null;
+  if (r) r(!!ok);
+}
+$("modal-ok").onclick = function () { closeModal(true); };
+$("modal-cancel").onclick = function () { closeModal(false); };
+$("modal").onclick = function (e) { if (e.target === this) closeModal(false); };
+
+/* ---------- 端口与 API ---------- */
+var PORT = 8080;
+try {
+  var _p = parseInt(call("runPort"), 10);
+  if (_p > 0) PORT = _p;
+} catch (e) {}
+var API = "http://127.0.0.1:" + PORT;
+var API_ALT = "http://127.0.0.1:" + (PORT === 8080 ? 8081 : 8080);
+var TOKEN = String(call("webToken") || "");
+
+function authPath(path){
+  var sep = path.indexOf("?") >= 0 ? "&" : "?";
+  return path + (TOKEN ? (sep + "token=" + encodeURIComponent(TOKEN)) : "");
+}
+function reqOnce(base, path, opt, timeoutMs){
+  var o = opt ? Object.assign({}, opt) : {};
+  o.cache = "no-store";
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  if (ctrl){
+    o.signal = ctrl.signal;
+    setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 10000);
+  }
+  return fetch(base + authPath(path), o).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+function api(path, opt, timeoutMs){
+  return reqOnce(API, path, opt, timeoutMs).catch(function (err) {
+    if (opt && opt.method && String(opt.method).toUpperCase() === "POST") throw err;
+    return reqOnce(API_ALT, path, opt, timeoutMs).then(function (d) {
+      var t = API; API = API_ALT; API_ALT = t;
+      return d;
+    }).catch(function () { throw err; });
+  });
+}
+function apiPost(path, obj, timeoutMs){
+  return api(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(obj || {})
+  }, timeoutMs || 15000);
+}
+
+/* ---------- 顶栏 / 标签页 ---------- */
+var view = "fw";
+var TAB_INIT = {};
+function showTab(v){
+  view = v;
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) views[i].classList.toggle("on", views[i].id === "view-" + v);
+  var tabs = document.querySelectorAll(".tab");
+  for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle("on", tabs[j].getAttribute("data-v") === v);
+  $("main").scrollTop = 0;
+  if (!TAB_INIT[v]){ TAB_INIT[v] = true; }
+  if (v === "fw") { refreshQQ(); fwLoad(); provStart(); refreshKeepAlive(); }
+  else { provStop(); }
+  if (v === "market") marketEnter();
+  if (v === "settings") settingsEnter();
+}
+(function () {
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++){
+    tabs[i].onclick = function () { showTab(this.getAttribute("data-v")); };
+  }
+})();
+$("banner-model-btn").onclick = function () { showTab("settings"); $("model-url").focus(); };
+
+/* ============================================================
+   QQ 登录 + 扫码
+   ============================================================ */
+var QQ = null;
+var qrOpen = false, qrTimer = null, qrTickBusy = false;
+var qrLastUrl = "", qrLastBlob = "", qrHasImg = false;
+var qrAutoTried = 0, qrRestarting = false, qrRestartAt = 0, qrBusy = false;
+var qrNoQrAt = 0;
+
+function setHeadState(text, cls){
+  $("head-state").textContent = text || "";
+  $("head-dot").className = "dot " + (cls || "off");
+}
+function setBadge(id, text, cls){
+  var el = $(id);
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "badge " + (cls || "");
+}
+function paintQQ(q){
+  QQ = q;
+  var online = !!(q && q.online === true);
+  var proot = !!(q && (q.proot === 1 || q.proot === true));
+  var need = !!(q && q.need_qr);
+  if (!q){
+    setBadge("qq-badge", "服务未启动", "bad");
+    $("qq-proto").textContent = "未启动";
+    $("qq-account").textContent = "—";
+    $("qq-port").textContent = "—";
+    setHeadState("服务未启动", "off");
+    return;
+  }
+  if (online){
+    setBadge("qq-badge", "在线", "ok");
+    setHeadState("QQ 在线" + (q.uin ? " " + q.uin : ""), "ok");
+  } else if (proot){
+    setBadge("qq-badge", "等待扫码", "warn");
+    setHeadState("QQ 未登录", "warn");
+  } else {
+    setBadge("qq-badge", "协议端未启动", "off");
+    setHeadState("协议端未启动", "off");
+  }
+  $("qq-proto").textContent = proot ? "运行中" : "未启动";
+  $("qq-account").textContent = online ? (q.uin ? String(q.uin) : "已登录") : "—";
+  if (online){
+    $("qq-port").textContent = q.port3001 ? "3001 已就绪" : "启动框架时自动配置";
+  } else {
+    $("qq-port").textContent = proot
+      ? (q.port3001 ? "3001 已就绪" : "3001 尚未就绪")
+      : "—";
+  }
+  var qerr = $("qq-err");
+  if (qerr){
+    var em = "";
+    if (q && !online && q.nap_login_error) em = "QQ 登录提示：" + String(q.nap_login_error);
+    else if (q && !online && q.nap_err) em = "状态读取失败：" + String(q.nap_err);
+    qerr.textContent = em;
+    qerr.style.display = em ? "block" : "none";
+  }
+  $("qq-login-btn").textContent = online ? "重新登录" : "扫码登录";
+  // 只有系统明确标记需要扫码时才自动展开，而且绝不自动重启协议端
+  if (!online && !qrOpen && need && view === "fw"){
+    openQrPanel(true, false, false);
+  }
+  if (online && qrOpen && !qrRestarting){
+    closeQrPanel();
+  }
+}
+function qrImgError(){
+  qrHasImg = false;
+  var img = $("qr-img");
+  if (img) img.style.display = "none";
+  qrPh("二维码图片加载失败", "点「换一张码」重试");
+}
+function qrPh(main, sub){
+  var ph = $("qr-ph");
+  if (!ph) return;
+  ph.style.display = "flex";
+  ph.textContent = main || "";
+  if (sub) ph.textContent += "\n" + sub;
+  var img = $("qr-img");
+  if (img && !qrHasImg) img.style.display = "none";
+}
+function qrShow(){
+  $("qq-qr-area").style.display = "block";
+  $("qq-actions").style.display = "none";
+}
+function qrHide(){
+  $("qq-qr-area").style.display = "none";
+  $("qq-actions").style.display = "flex";
+}
+function stopQrTimer(){
+  if (qrTimer){ clearInterval(qrTimer); qrTimer = null; }
+}
+function openQrPanel(auto, skipEnsure, allowRestart){
+  qrOpen = true;
+  qrAutoTried = 0; qrNoQrAt = 0; qrHasImg = false;
+  qrLastUrl = "";
+  var img = $("qr-img");
+  if (img) img.style.display = "none";
+  qrPh("正在出码…", "协议端启动后会自动显示二维码");
+  $("qr-phase").textContent = "—";
+  $("qr-stat").textContent = "";
+  qrShow();
+  stopQrTimer();
+  qrTimer = setInterval(qrTick, 2000);
+  if (!skipEnsure) ensureQrFresh(allowRestart !== false);
+  if (auto) $("head-state").textContent = "QQ 未登录";
+}
+function closeQrPanel(){
+  qrOpen = false;
+  stopQrTimer();
+  qrHide();
+  if (qrLastBlob){ try { URL.revokeObjectURL(qrLastBlob); } catch (e) {} qrLastBlob = ""; }
+  qrHasImg = false;
+  var img = $("qr-img");
+  if (img){ img.removeAttribute("src"); img.style.display = "none"; }
+  qrLastUrl = "";
+}
+function qrGetState(){
+  return api("/api/login_state?t=" + Date.now(), null, 6000).then(function (d) {
+    return (d && d.state) || null;
+  });
+}
+function qrRemain(s){
+  var a = s ? Number(s.qr_age) : NaN;
+  if (!isFinite(a) || a < 0) return -1;
+  return Math.max(0, 110 - a);
+}
+var PHASE_TEXT = {
+  online: "已登录",
+  scanned: "已扫码，等待手机确认",
+  verify: "需要安全验证",
+  waiting: "等待扫码",
+  expired: "二维码已过期",
+  no_qr: "协议端在跑，等待二维码",
+  down: "协议端未运行",
+  unknown: "状态未知"
+};
+function qrPaintPhase(s){
+  $("qr-phase").textContent = PHASE_TEXT[s.phase] || s.phase || "状态未知";
+  var n = qrRemain(s);
+  var st = $("qr-stat");
+  if (s.phase === "waiting"){
+    st.textContent = n >= 0 ? ("剩余约 " + n + " 秒 · 用要当机器人的 QQ 扫码") : "正在等待二维码生成…";
+  } else if (s.phase === "scanned"){
+    st.textContent = "请在手机上点确认登录";
+  } else if (s.phase === "expired"){
+    st.textContent = "二维码已过期，稍后会自动换一张";
+  } else if (s.phase === "down"){
+    st.textContent = "协议端未运行，正在启动…";
+  } else if (s.phase === "no_qr"){
+    st.textContent = "协议端在运行，正在生成二维码…";
+  } else {
+    st.textContent = s.hint || "";
+  }
+}
+function qrFetchImg(){
+  return fetch(API + authPath("/api/qr.png?t=" + Date.now()), {cache: "no-store"}).then(function (resp) {
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.blob();
+  }).then(function (blob) {
+    var obj = URL.createObjectURL(blob);
+    var old = qrLastBlob;
+    qrLastBlob = obj;
+    qrHasImg = true;
+    var img = $("qr-img");
+    img.src = obj;
+    img.style.display = "block";
+    $("qr-ph").style.display = "none";
+    if (old){ try { URL.revokeObjectURL(old); } catch (e) {} }
+    return true;
+  }).catch(function () { return false; });
+}
+function restartQr(why, autoFlag){
+  if (qrBusy) return;
+  if (autoFlag) qrAutoTried++;
+  if (qrAutoTried > 3) return;
+  qrBusy = true;
+  qrRestarting = true;
+  qrRestartAt = Date.now();
+  $("qr-phase").textContent = autoFlag ? ("正在换码 " + qrAutoTried + "/3") : "正在重启协议端";
+  $("qr-stat").textContent = why || "正在重启并生成新二维码…";
+  try {
+    var r = call("restartProtocol");
+    if (r == null){
+      api("/api/relogin", {method: "POST"}, 8000).catch(function () {});
+    }
+  } catch (e) {
+    api("/api/relogin", {method: "POST"}, 8000).catch(function () {});
+  }
+  qrBusy = false;
+}
+function ensureQrFresh(allowRestart){
+  if (qrRestarting || qrBusy) return;
+  qrGetState().then(function (s) {
+    if (!qrOpen) return;
+    if (!s) { $("qr-phase").textContent = "读不到状态"; $("qr-stat").textContent = "服务可能还在启动"; return; }
+    if (s.phase === "online"){ toast("已登录"); closeQrPanel(); refreshQQ(); return; }
+    qrPaintPhase(s);
+    if (allowRestart === false) return;
+    var age = Number(s.qr_age);
+    if (s.phase === "waiting" && isFinite(age) && age >= 0 && age <= 30) return;
+    if (s.phase === "scanned" || s.phase === "verify") return;
+    var rs = fwJson(call("restartProtocolState"));
+    if (rs && rs.busy){ qrRestarting = true; return; }
+    if (Date.now() - qrRestartAt < 5000) return;
+    restartQr(s.phase === "down" ? "协议端未启动，正在启动并出码…" : "正在生成新的二维码…", false);
+  }).catch(function () {
+    $("qr-phase").textContent = "读取状态失败";
+    $("qr-stat").textContent = "本地服务可能还没启动，稍后自动重试";
+  });
+}
+function qrTick(){
+  if (!qrOpen || qrTickBusy) return;
+  qrTickBusy = true;
+  Promise.resolve().then(function () {
+    var rs = fwJson(call("restartProtocolState"));
+    if (rs && rs.busy){
+      qrRestarting = true;
+      var el = Number(rs.elapsed);
+      if (!isFinite(el) || el < 0) el = Math.floor((Date.now() - qrRestartAt) / 1000);
+      $("qr-phase").textContent = qrAutoTried > 0 ? ("正在换码 " + qrAutoTried + "/3") : "正在重启协议端";
+      $("qr-stat").textContent = "正在重启协议端…已等待 " + Math.floor(el) + " 秒";
+      return null;
+    }
+    if (qrRestarting){
+      if (!rs && Date.now() - qrRestartAt < 2500) return null;
+      if (rs && !rs.busy && Date.now() - qrRestartAt < 2500) return null;
+      qrRestarting = false;
+      if (rs && rs.ok === true){
+        $("qr-phase").textContent = "协议端已重启";
+        $("qr-stat").textContent = "正在等新二维码…";
+        qrRestartAt = Date.now();
+      } else {
+        $("qr-phase").textContent = "重启协议端失败";
+        $("qr-stat").textContent = (rs && rs.err) ? String(rs.err) : "点「换一张码」重试";
+        return null;
+      }
+    }
+    return qrGetState().then(function (s) {
+      if (!qrOpen || !s) {
+        if (!s){ $("qr-phase").textContent = "读不到状态"; $("qr-stat").textContent = "服务可能还在启动"; }
+        return null;
+      }
+      if (s.phase === "online"){
+        stopQrTimer();
+        toast("已登录");
+        closeQrPanel();
+        refreshQQ();
+        return null;
+      }
+      qrPaintPhase(s);
+      // 过期/协议端未运行：只提示，绝不自动重启（自动重启会把刚登录好的 QQ 踢掉）
+      if (s.phase === "expired" || s.phase === "down") return null;
+      if (s.phase === "waiting" && !s.qr_expired){
+        return api("/api/qr_url?t=" + Date.now()).then(function (d) {
+          var url = (d && d.url) || "";
+          if (!url) {
+            if (!qrHasImg) qrPh("正在出码…", "协议端正在生成二维码，最长约 2 分钟");
+            return null;
+          }
+          if (url === qrLastUrl && qrHasImg) return null;
+          qrLastUrl = url;
+          return qrFetchImg().then(function (ok) {
+            if (!ok) qrPh("正在出码…", "协议端正在生成二维码，最长约 2 分钟");
+          });
+        });
+      }
+      if (s.phase === "no_qr" || s.phase === "unknown"){
+        if (!qrHasImg){
+          if (!qrNoQrAt) qrNoQrAt = Date.now();
+          var waitS = Math.round((Date.now() - qrNoQrAt) / 1000);
+          if (waitS >= 75) $("qr-stat").textContent = "已经 " + waitS + " 秒还没拿到二维码，可以点「换一张码」";
+          else qrPh("正在等二维码…", "协议端在跑，出码后会自动出现");
+        }
+      }
+      return null;
+    });
+  }).catch(function () {}).then(function () { qrTickBusy = false; });
+}
+$("qq-login-btn").onclick = function () {
+  var online = !!(QQ && QQ.online === true);
+  if (online){
+    askConfirm("重新登录会退出当前 QQ 登录并生成新的二维码，期间机器人会暂时掉线。", "重新登录").then(function (ok) {
+      if (!ok) return;
+      openQrPanel(false, true);
+      restartQr("正在退出并重新出码…", false);
+    });
+  } else {
+    openQrPanel(false, false, true);
+  }
+};
+$("qr-refresh").onclick = function () {
+  qrAutoTried = 0;
+  qrNoQrAt = 0;
+  qrLastUrl = "";
+  restartQr("正在重新生成二维码…", false);
+};
+$("qr-close").onclick = function () { closeQrPanel(); };
+$("proto-restart-btn").onclick = function () {
+  askConfirm("重启协议端会短暂断开 QQ 连接，然后自动重新登录。", "重启").then(function (ok) {
+    if (!ok) return;
+    toast("正在重启协议端…");
+    openQrPanel(false, true);
+    restartQr("正在重启协议端…", false);
+  });
+};
+
+/* ---------- QQ 状态轮询 ---------- */
+function refreshQQ(){
+  return api("/api/qq", null, 8000).then(function (q) {
+    paintQQ(q);
+    return q;
+  }).catch(function () {
+    paintQQ(null);
+    return null;
+  });
+}
+setInterval(function () {
+  if (document.hidden) return;
+  refreshQQ();
+}, 4000);
+
+/* ============================================================
+   后台保活
+   ============================================================ */
+function refreshKeepAlive(){
+  var st = fwJson(call("keepAliveStatus")) || {};
+  var svc = call("serviceRunning") === true;
+  var rows = [
+    ["前台服务", svc ? "运行中" : "未启动", svc],
+    ["唤醒锁", st.wakeLock ? "已持有" : "未持有", !!st.wakeLock],
+    ["电池无限制", st.batteryOk ? "已允许" : "未允许", !!st.batteryOk]
+  ];
+  var child = Number(st.childCount) || 0;
+  var limit = Number(st.phantomLimit) || -1;
+  var childText = child + " 个" + (limit > 0 ? "（上限 " + limit + "）" : "");
+  rows.push(["后台子进程", childText, !st.phantomRisk]);
+  var bg = fwJson(call("backgroundStatus")) || {};
+  var netRestricted = !!bg.restricted;
+  var netText = "";
+  if (netRestricted) netText = "受限（流量节省已开）";
+  else if (bg.whitelisted) netText = "已放行";
+  else if (bg.dataSaverOn) netText = "流量节省已开";
+  else netText = "未限制";
+  rows.push(["后台流量", netText, !netRestricted]);
+  var h = "";
+  for (var i = 0; i < rows.length; i++){
+    h += '<div class="ka-row"><span class="name">' + fwEsc(rows[i][0]) + '</span>' +
+         '<span class="val ' + (rows[i][2] ? "ok" : "bad") + '">' + fwEsc(rows[i][1]) + '</span></div>';
+  }
+  $("ka-list").innerHTML = h;
+  $("ka-start").style.display = svc ? "none" : "";
+  var msg = "";
+  if (netRestricted){
+    msg = "系统“流量节省程序”已限制本应用后台联网，一切后台 QQ 就会掉线。点「后台流量设置」允许 Ciallo 后台使用流量，或直接关闭系统的流量节省程序。";
+  } else if (st.phantomRisk){
+    msg = "后台子进程接近系统上限，可能被系统清理：尽量只运行一个框架、少装插件。";
+  } else if (!svc){
+    msg = "前台服务没有运行，点「启动服务」尝试拉起。";
+  } else if (!st.batteryOk){
+    msg = "还没关闭电池优化：点「关闭电池优化」并在弹窗里允许，否则切后台可能被系统杀掉。";
+  } else {
+    msg = "若切后台不回复：到系统「应用启动管理」把 Ciallo 改为手动管理，开启自启动、关联启动、后台活动；再到「电池 → 更多电池设置」打开休眠时保持网络连接，并在最近任务里锁定本应用。";
+  }
+  $("ka-msg").textContent = msg;
+}
+$("ka-refresh").onclick = refreshKeepAlive;
+$("ka-battery").onclick = function () { call("requestBattery"); setTimeout(refreshKeepAlive, 1200); };
+$("ka-autostart").onclick = function () { call("openAutoStart"); };
+$("ka-appsettings").onclick = function () { call("openAppSettings"); };
+$("ka-data").onclick = function () { call("openBackgroundDataSettings"); };
+$("ka-start").onclick = function () { call("startServices"); toast("正在启动服务…"); setTimeout(refreshKeepAlive, 2500); };
+
+/* ============================================================
+   框架管理
+   ============================================================ */
+var FW_LIST = null, FW_ST = {}, FW_OPEN = {}, FW_BUSY = {}, FW_CFG = {}, FW_LOG = {};
+var FW_BADGE = {
+  running: ["运行中", "ok"], stopped: ["已停止", ""], starting: ["启动中…", "warn"],
+  queued: ["排队中…", "warn"], "waiting-protocol": ["等待 QQ 登录", "warn"],
+  sleeping: ["已休眠", "warn"], crashed: ["已崩溃", "bad"], failed: ["启动失败", "bad"],
+  installing: ["安装中…", "warn"], error: ["出错", "bad"]
+};
+var FW_DESC = {
+  astrbot: "Python 生态、插件最多，占用较高",
+  koishi: "Node 生态、轻量，适合低配",
+  nonebot2: "Python 轻量，适合二次开发",
+  yunzai: "Node 生态，群管/娱乐插件多"
+};
+function fwDescOf(id, it){
+  var key = String(id || "").toLowerCase();
+  var name = String((it && it.name) || "").toLowerCase();
+  if (FW_DESC[key]) return FW_DESC[key];
+  if (name.indexOf("astrbot") >= 0) return FW_DESC.astrbot;
+  if (name.indexOf("koishi") >= 0) return FW_DESC.koishi;
+  if (name.indexOf("nonebot") >= 0) return FW_DESC.nonebot2;
+  if (name.indexOf("yunzai") >= 0) return FW_DESC.yunzai;
+  return "";
+}
+function fwIsRunning(id){
+  if (FW_ST[id] && (FW_ST[id].status === "running" || FW_ST[id].status === "sleeping")) return true;
+  if (FW_LIST){
+    for (var i = 0; i < FW_LIST.length; i++){
+      if (String(FW_LIST[i].id || "") === String(id) && FW_LIST[i].status === "running") return true;
+    }
+  }
+  return false;
+}
+function fwUp(sec){
+  var n = Number(sec);
+  if (!isFinite(n) || n < 0) return "—";
+  n = Math.floor(n);
+  if (n < 60) return n + " 秒";
+  if (n < 3600) return Math.floor(n / 60) + " 分钟";
+  if (n < 86400) return Math.floor(n / 3600) + " 小时";
+  return Math.floor(n / 86400) + " 天";
+}
+function fwLoad(){
+  var raw = call("frameworksList");
+  var arr = fwJson(raw);
+  if (!fwIsArr(arr)){
+    FW_LIST = null;
+    if (!fwAnyCfgOpen()) fwPaint();
+    return;
+  }
+  FW_LIST = arr;
+  for (var i = 0; i < arr.length; i++){
+    var it = arr[i] || {};
+    var id = String(it.id || "");
+    if (!id) continue;
+    if (it.status === "running" || FW_OPEN[id] || FW_LOG[id] != null || FW_CFG[id] && FW_CFG[id].open){
+      var st = fwJson(call("frameworkStatus", id));
+      if (st && typeof st === "object") FW_ST[id] = st;
+    }
+  }
+  if (!fwAnyCfgOpen()) fwPaint();
+}
+function fwPaint(){
+  var box = $("fw-list");
+  if (!box) return;
+  if (!FW_LIST){
+    box.innerHTML = '<div class="fwempty">读不到框架列表（服务还在启动？）</div>';
+    $("fw-count").textContent = "";
+    return;
+  }
+  $("fw-count").textContent = FW_LIST.length + " 个框架";
+  if (!FW_LIST.length){
+    box.innerHTML = '<div class="fwempty">还没有装框架。内置框架准备完成后会自动出现；也可以点下方「导入框架包」。</div>';
+    return;
+  }
+  var h = "";
+  for (var i = 0; i < FW_LIST.length; i++){
+    var it = FW_LIST[i] || {};
+    var id = String(it.id || ("#" + i));
+    var st = FW_ST[id] || {};
+    var stt = String(st.status || it.status || "stopped");
+    var lastError = String(st.lastError || it.lastError || "");
+    var b = FW_BADGE[stt] || FW_BADGE.stopped;
+    var running = (stt === "running");
+    var starting = (stt === "starting" || stt === "queued" || stt === "waiting-protocol");
+    var port = Number(st.port || it.port || 0);
+    var ver = it.version ? ('<span class="fwver">v' + fwEsc(it.version) + '</span>') : "";
+    var desc = fwDescOf(id, it);
+    var meta = [];
+    if (port > 0) meta.push("端口 " + port);
+    if (running && st.healthy === true) meta.push("健康");
+    if (running && st.uptime > 0) meta.push("已运行 " + fwUp(st.uptime));
+    var noPanel = (id === "nonebot2" || id === "yunzai") || it.panel === false;
+    var btns = "";
+    var busy = !!FW_BUSY[id];
+    if (!running && !starting){
+      btns += '<button class="primary" data-act="start" data-id="' + fwEsc(id) + '"' + (busy ? " disabled" : "") + '>启动</button>';
+    }
+    if (running || starting){
+      btns += '<button data-act="stop" data-id="' + fwEsc(id) + '"' + (busy ? " disabled" : "") + '>停止</button>';
+    }
+    if (running && !noPanel && port > 0){
+      btns += '<button data-act="open" data-id="' + fwEsc(id) + '" data-port="' + port + '">打开面板</button>';
+    }
+    if (it.hasConfig !== false){
+      btns += '<button data-act="cfg" data-id="' + fwEsc(id) + '">设置</button>';
+    }
+    if (id === "astrbot"){
+      btns += '<button data-act="update" data-id="' + fwEsc(id) + '">更新</button>';
+    }
+    btns += '<button data-act="log" data-id="' + fwEsc(id) + '">日志</button>';
+    h += '<div class="fwcard" data-id="' + fwEsc(id) + '">' +
+         '<div class="fwhead"><span class="fwname">' + fwEsc(it.name || id) + '</span>' + ver +
+         '<span class="badge ' + b[1] + '">' + b[0] + '</span></div>' +
+         (desc ? '<div class="fwdesc">' + fwEsc(desc) + '</div>' : "") +
+         (meta.length ? '<div class="fwmeta">' + fwEsc(meta.join(" · ")) + '</div>' : "") +
+         (lastError ? '<div class="fwerr">' + fwEsc(lastError.length > 200 ? lastError.slice(0, 200) + "…" : lastError) + '</div>' : "") +
+         '<div class="fwbtns">' + btns + '</div>' +
+         (FW_CFG[id] && FW_CFG[id].open ? fwCfgHtml(id) : "") +
+         (FW_LOG[id] != null
+           ? '<div class="fwlog"><div class="muted" style="margin-top:0">运行日志（最后 200 行）</div><pre>' +
+             fwEsc(FW_LOG[id] || "（暂无日志）") + '</pre></div>'
+           : "") +
+         '</div>';
+  }
+  box.innerHTML = h;
+}
+function fwUpdateCheck(id){
+  if (id !== "astrbot") return;
+  toast("正在检查 AstrBot 更新…", 3000);
+  api("/api/framework_update?framework=astrbot&action=check", null, 30000).then(function (r) {
+    if (!r || r.ok === false) throw new Error((r && r.error) || "检查更新失败");
+    var res = (r && r.result) || {};
+    var data = res.data || {};
+    if (data.has_new_version || data.dashboard_has_new_version){
+      var act = data.has_new_version ? "update" : "update_dashboard";
+      askConfirm((res.message || "发现 AstrBot 新版本") + "\n当前版本 " +
+                 (data.version || "—") + "。\n现在更新？更新期间 AstrBot 会自动重启，QQ 不会重启。", "更新", "稍后").then(function (ok) {
+        if (!ok) return;
+        toast("正在更新 AstrBot…", 3000);
+        apiPost("/api/framework_update", {framework: "astrbot", action: act}, 30000).then(function (u) {
+          if (!u || u.ok === false) throw new Error((u && u.error) || "更新失败");
+          toast("更新任务已开始，AstrBot 稍后会自动重启", 5000);
+          setTimeout(function () { fwLoad(); }, 5000);
+        }).catch(function (e) {
+          toast("更新失败：" + (e && e.message ? e.message : e));
+        });
+      });
+    } else {
+      toast(res.message || (data.version ? ("已是最新版本：" + data.version) : "已是最新版本"), 3500);
+    }
+  }).catch(function (e) {
+    toast("检查更新失败：" + (e && e.message ? e.message : e));
+  });
+}
+function fwAct(id, act, btn, extra){
+  var key = id + ":" + act;
+  if (FW_BUSY[key]) return;
+  if (act === "log"){
+    if (FW_LOG[id] != null){ FW_LOG[id] = null; fwPaint(); return; }
+    var txt = call("frameworkLog", id, 200);
+    FW_LOG[id] = txt ? String(txt) : "";
+    fwPaint();
+    return;
+  }
+  if (act === "open"){
+    openFwAuth(id, Number(btn.getAttribute("data-port") || 0), "/");
+    return;
+  }
+  if (act === "cfg"){
+    fwCfgOpen(id);
+    return;
+  }
+  if (act === "update"){
+    fwUpdateCheck(id);
+    return;
+  }
+  if (act === "start"){
+    var others = [];
+    if (FW_LIST){
+      for (var i = 0; i < FW_LIST.length; i++){
+        var o = FW_LIST[i] || {};
+        var oid = String(o.id || "");
+        if (oid && oid !== id && fwIsRunning(oid)) others.push(oid);
+      }
+    }
+    if (others.length){
+      var names = others.map(function (x) {
+        for (var j = 0; j < FW_LIST.length; j++) if (String(FW_LIST[j].id || "") === x) return String(FW_LIST[j].name || x);
+        return x;
+      }).join("、");
+      askConfirm("一次只允许一个框架接入 QQ。\n将先停止「" + names + "」，再启动当前框架。", "切换并启动").then(function (ok) {
+        if (ok) fwStartAfterStop(id, others);
+      });
+      return;
+    }
+    fwDoStart(id);
+    return;
+  }
+  if (act === "stop"){
+    FW_BUSY[key] = true;
+    if (btn){ btn.disabled = true; btn.textContent = "停止中…"; }
+    setTimeout(function () {
+      var r = call("frameworkStop", id);
+      FW_BUSY[key] = false;
+      toast(r == null || r === "" ? "已发送停止" : String(r));
+      FW_LOG[id] = null;
+      fwLoad();
+    }, 30);
+    return;
+  }
+}
+function fwStartAfterStop(id, others){
+  var idx = 0;
+  function next(){
+    if (idx < others.length){
+      var oid = others[idx++];
+      try { call("frameworkStop", oid); } catch (e) {}
+      setTimeout(next, 300);
+      return;
+    }
+    fwDoStart(id);
+  }
+  next();
+}
+function fwDoStart(id){
+  var key = id + ":start";
+  if (FW_BUSY[key]) return;
+  FW_BUSY[key] = true;
+  fwPaint();
+  setTimeout(function () {
+    var r = call("frameworkStart", id);
+    FW_BUSY[key] = false;
+    var txt = r == null || r === "" ? "已发送启动请求" : String(r);
+    toast(txt);
+    setTimeout(function () {
+      FW_OPEN[id] = true;
+      var st = fwJson(call("frameworkStatus", id));
+      if (st && typeof st === "object") FW_ST[id] = st;
+      fwLoad();
+    }, 900);
+    fwLoad();
+  }, 30);
+}
+function openFwAuth(fwId, port, path){
+  var p = Number(port) || 0;
+  path = path || "/";
+  if (fwId && !fwIsRunning(fwId)){ toast("框架还没运行，先点「启动」"); return; }
+  function plain(){
+    if (p <= 0) { toast("框架还没有端口"); return; }
+    if (fwHasBridge("openFrameworkPage")) { call("openFrameworkPage", p, path); }
+    else { call("openFramework", p); }
+  }
+  if (!fwHasBridge("openFrameworkPageAuth")){ plain(); return; }
+  api("/api/framework_auth?framework=" + encodeURIComponent(String(fwId || ""))).then(function (d) {
+    if (d && d.ok !== false && d.token){
+      var ap = Number(d.port) || p;
+      var r = null;
+      try {
+        r = call("openFrameworkPageAuth", ap, path, String(d.cookie_name || ""), String(d.token));
+      } catch (e) { r = null; }
+      if (r == null) plain();
+    } else {
+      plain();
+    }
+  }).catch(plain);
+}
+(function () {
+  var box = $("fw-list");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      if (el.getAttribute){
+        var sw = el.getAttribute("data-fwsw");
+        if (sw != null && sw !== ""){ fwCfgToggleEl(el); return; }
+        var cfg = el.getAttribute("data-fwcfg");
+        if (cfg){
+          var cid = el.getAttribute("data-id") || "";
+          if (cfg === "save") fwCfgSave(cid, el);
+          else if (cfg === "refresh") fwCfgRefresh(cid);
+          else if (cfg === "cancel"){ if (FW_CFG[cid]) FW_CFG[cid].open = false; fwPaint(); }
+          return;
+        }
+      }
+      var act = el.getAttribute && el.getAttribute("data-act");
+      if (act){
+        fwAct(el.getAttribute("data-id") || "", act, el);
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+
+/* ---------- 框架配置表单 ---------- */
+function fwAnyCfgOpen(){
+  for (var k in FW_CFG){
+    if (FW_CFG[k] && FW_CFG[k].open) return true;
+  }
+  return false;
+}
+function fwCfgState(id){
+  if (!FW_CFG[id]){
+    FW_CFG[id] = {open:false, loading:false, canSave:false, err:"", fields:[],
+                  groups:null, values:{}, file:"", exists:false, prefilled:{}, mtime:null};
+  }
+  return FW_CFG[id];
+}
+function fwCfgToggleEl(sp){
+  var on = !sp.classList.contains("on");
+  sp.classList.toggle("on", on);
+  var lab = sp.nextSibling;
+  while (lab && lab.nodeType !== 1) lab = lab.nextSibling;
+  if (lab) lab.textContent = on ? "已开启" : "已关闭";
+}
+function fwCfgTimeText(c){
+  var v = c ? c.mtime : null;
+  if (v != null && v !== ""){
+    var t = (typeof v === "number") ? v : (/^\d+$/.test(String(v)) ? Number(v) : Date.parse(String(v)));
+    if (t){
+      if (t < 1e12) t = t * 1000;
+      var d = new Date(t);
+      if (!isNaN(d.getTime())){
+        function p(x){ return (x < 10 ? "0" : "") + x; }
+        return p(d.getHours()) + ":" + p(d.getMinutes());
+      }
+    }
+  }
+  return "刚刚";
+}
+function fwCfgPresetVal(p, key){
+  if (!p || typeof p !== "object") return undefined;
+  if (p[key] !== undefined && (p[key] === null || typeof p[key] !== "object")) return p[key];
+  if (p.onebot && p.onebot[key] !== undefined) return p.onebot[key];
+  if (p.model && p.model[key] !== undefined) return p.model[key];
+  return undefined;
+}
+function fwCfgApplyPreset(c, id){
+  c.prefilled = {};
+  if (!fwHasBridge("frameworkPreset")) return;
+  var p = null;
+  try { p = fwJson(call("frameworkPreset", id)); } catch (e) { p = null; }
+  if (!p || typeof p !== "object") return;
+  var fields = c.fields || [];
+  if (c.groups && c.groups.length){
+    fields = [];
+    for (var gi = 0; gi < c.groups.length; gi++){
+      var gfs = (c.groups[gi] && c.groups[gi].fields) || [];
+      for (var gj = 0; gj < gfs.length; gj++) fields.push(gfs[gj]);
+    }
+  }
+  for (var i = 0; i < fields.length; i++){
+    var f = fields[i] || {};
+    var key = String(f.key == null ? "" : f.key);
+    if (!key) continue;
+    var type = String(f.type || "text");
+    if (type === "password" || type === "switch" || type === "select") continue;
+    var cur = c.values ? c.values[key] : null;
+    if (cur != null && String(cur) !== "") continue;
+    var v = fwCfgPresetVal(p, key);
+    if (v === undefined || v === null || String(v) === "") continue;
+    c.values[key] = v;
+    c.prefilled[key] = true;
+  }
+}
+function fwCfgReload(id, keep){
+  var c = fwCfgState(id);
+  c.loading = true;
+  c.err = "";
+  c.canSave = false;
+  if (!keep){
+    c.fields = [];
+    c.groups = null;
+    c.values = {};
+    c.prefilled = {};
+    c.mtime = null;
+  }
+  fwPaint();
+  setTimeout(function () {
+    if (!c.open) return;
+    var schema = fwJson(call("frameworkConfigSchema", id));
+    if (!schema || schema.ok !== true){
+      c.loading = false;
+      c.err = (schema && schema.err) ? String(schema.err) : "读取配置结构失败";
+      fwPaint();
+      return;
+    }
+    if (!c.open) return;
+    var got = fwJson(call("frameworkConfigGet", id));
+    if (!c.open) return;
+    c.loading = false;
+    c.fields = schema.fields || [];
+    c.groups = schema.groups || null;
+    c.file = schema.file || "";
+    if (!got || got.ok !== true){
+      c.err = (got && got.err) ? String(got.err) : "读取配置值失败";
+      fwPaint();
+      return;
+    }
+    c.values = got.values || {};
+    c.file = got.file || c.file;
+    c.exists = got.exists === true;
+    c.mtime = (got.mtime == null) ? null : got.mtime;
+    c.canSave = true;
+    c.err = "";
+    fwCfgApplyPreset(c, id);
+    fwPaint();
+  }, 30);
+}
+function fwCfgOpen(id){
+  var c = fwCfgState(id);
+  if (c.open){ c.open = false; fwPaint(); return; }
+  for (var k in FW_CFG){
+    if (k !== id && FW_CFG[k]) FW_CFG[k].open = false;
+  }
+  c.open = true;
+  FW_LOG[id] = null;
+  fwCfgReload(id, false);
+}
+function fwCfgRefresh(id){
+  askConfirm("刷新框架配置？\n会覆盖当前表单里未保存的修改。", "刷新").then(function (ok) {
+    if (ok) fwCfgReload(id, true);
+  });
+}
+function fwCfgHtml(id){
+  var c = FW_CFG[id];
+  if (!c) return "";
+  var h = '<div class="fwcfg" data-cfgid="' + fwEsc(id) + '">' +
+          '<div class="fwhint">' + (c.file ? "写入 " + fwEsc(c.file) : "框架配置") +
+          (c.exists ? "" : "（还没生成，保存后创建）") + '</div>' +
+          '<div class="fwhint">配置读取于 ' + fwEsc(fwCfgTimeText(c)) + '（在框架自己的面板里改过？点刷新同步）</div>' +
+          '<button type="button" class="link" data-fwcfg="refresh" data-id="' + fwEsc(id) + '">刷新配置</button>';
+  if (c.loading && !c.fields.length){
+    h += '<div class="fwhint">读取中…</div></div>';
+    return h;
+  }
+  function fieldHtml(f){
+    var one = "";
+    var key = String(f.key == null ? "" : f.key);
+    if (!key) return one;
+    var type = String(f.type || "text");
+    var label = String(f.label == null ? key : f.label);
+    var help = f.help == null ? "" : String(f.help);
+    var val = c.values ? c.values[key] : null;
+    one += '<label>' + fwEsc(label) + '</label>';
+    if (type === "switch"){
+      var on = val === true || val === "true" || val === 1;
+      one += '<div class="fwswrow"><span class="sw' + (on ? " on" : "") +
+             '" data-fwsw="' + fwEsc(key) + '"><i></i></span><span>' +
+             (on ? "已开启" : "已关闭") + '</span></div>';
+    } else if (type === "select"){
+      var cur = val == null ? "" : String(val);
+      var opts = f.options || [];
+      var matched = false;
+      one += '<select data-fwk="' + fwEsc(key) + '" data-fwtype="select">';
+      for (var j = 0; j < opts.length; j++){
+        var ov = opts[j], ovv, ovl;
+        if (ov && typeof ov === "object"){
+          ovv = String(ov.value); ovl = String(ov.label == null ? ov.value : ov.label);
+        } else { ovv = String(ov); ovl = ovv; }
+        if (ovv === cur) matched = true;
+        one += '<option value="' + fwEsc(ovv) + '"' + (ovv === cur ? " selected" : "") +
+               '>' + fwEsc(ovl) + '</option>';
+      }
+      if (cur !== "" && !matched) one += '<option value="' + fwEsc(cur) + '" selected>' + fwEsc(cur) + '</option>';
+      one += '</select>';
+    } else if (type === "password"){
+      var isset = !!(val && val.__set__ === true);
+      one += '<input type="password" data-fwk="' + fwEsc(key) +
+             '" data-fwtype="password" value="" autocomplete="new-password" placeholder="' +
+             (isset ? "已设置（留空不修改）" : "未设置") + '">';
+    } else if (type === "number"){
+      var nv = (val == null || val === "") ? "" : String(val);
+      one += '<input inputmode="numeric" data-fwk="' + fwEsc(key) +
+             '" data-fwtype="number" value="' + fwEsc(nv) + '">';
+    } else if (type === "textarea"){
+      one += '<textarea rows="3" data-fwk="' + fwEsc(key) +
+             '" data-fwtype="text">' + fwEsc(val == null ? "" : String(val)) + '</textarea>';
+    } else {
+      one += '<input data-fwk="' + fwEsc(key) + '" data-fwtype="text" value="' +
+             fwEsc(val == null ? "" : String(val)) + '" autocomplete="off">';
+    }
+    if (help) one += '<div class="fwhint">' + fwEsc(help) + '</div>';
+    if (c.prefilled && c.prefilled[key]) one += '<div class="fwhint">自动填入</div>';
+    return one;
+  }
+  var groups = c.groups || null;
+  if (groups && groups.length){
+    for (var gi = 0; gi < groups.length; gi++){
+      var g = groups[gi] || {};
+      var gfs = g.fields || [];
+      if (!gfs.length) continue;
+      h += '<div class="fwgroup"><div class="fwgtitle">' + fwEsc(g.title || "") + '</div>';
+      if (g.help) h += '<div class="fwhint">' + fwEsc(g.help) + '</div>';
+      for (var gj = 0; gj < gfs.length; gj++) h += fieldHtml(gfs[gj]);
+      h += '</div>';
+    }
+  } else {
+    var fields = c.fields || [];
+    for (var i = 0; i < fields.length; i++) h += fieldHtml(fields[i] || {});
+  }
+  if (c.err) h += '<div class="fwcfgerr">' + fwEsc(c.err) + '</div>';
+  h += '<div class="fwcfgbtns">';
+  if (c.canSave){
+    h += '<button class="ghost" data-fwcfg="cancel" data-id="' + fwEsc(id) + '">关闭</button>' +
+         '<button class="save" data-fwcfg="save" data-id="' + fwEsc(id) + '">保存</button>';
+  } else {
+    h += '<button class="ghost" data-fwcfg="cancel" data-id="' + fwEsc(id) + '">关闭</button>';
+  }
+  h += '</div></div>';
+  return h;
+}
+function fwCfgSave(id, btn){
+  var c = FW_CFG[id];
+  if (!c) return;
+  var form = document.querySelector('.fwcfg[data-cfgid="' + id + '"]');
+  if (!form){
+    c.err = "表单已失效，请重新点「设置」";
+    fwPaint();
+    return;
+  }
+  var obj = {};
+  var nodes = form.querySelectorAll("[data-fwk]");
+  for (var i = 0; i < nodes.length; i++){
+    var node = nodes[i];
+    var k = node.getAttribute("data-fwk");
+    var t = node.getAttribute("data-fwtype") || "text";
+    if (!k) continue;
+    if (t === "password" && String(node.value) === "") continue;
+    if (t === "number" && String(node.value).trim() === "") continue;
+    obj[k] = String(node.value);
+  }
+  var sws = form.querySelectorAll("[data-fwsw]");
+  for (var j = 0; j < sws.length; j++){
+    var sk = sws[j].getAttribute("data-fwsw");
+    if (sk) obj[sk] = sws[j].classList.contains("on");
+  }
+  if (btn){ btn.disabled = true; btn.textContent = "保存中…"; }
+  setTimeout(function () {
+    var r = fwJson(call("frameworkConfigSet", id, JSON.stringify(obj)));
+    if (btn){ btn.disabled = false; btn.textContent = "保存"; }
+    if (!r || r.ok !== true){
+      c.err = (r && r.err) ? String(r.err) : "保存失败";
+      fwPaint();
+      return;
+    }
+    c.err = "";
+    toast("已保存；重启框架后生效");
+    fwCfgReload(id, true);
+  }, 30);
+}
+
+/* ---------- 全内置框架预装进度 ---------- */
+var PROV = {busy:false, phase:"", current:"", done:[], total:4, error:"", elapsedMs:0};
+var PROV_TIMER = null;
+function provName(id){
+  var known = {astrbot:"AstrBot", koishi:"Koishi", nonebot2:"NoneBot2", yunzai:"Truncated-Yunzai"};
+  var key = String(id || "");
+  return known[key.toLowerCase()] || key || "…";
+}
+function provTick(){
+  var d = fwJson(call("frameworkProvisionState"));
+  if (!d || typeof d !== "object"){
+    $("fw-prov").style.display = "none";
+    return;
+  }
+  PROV.busy = !!d.busy;
+  PROV.phase = String(d.phase || "");
+  PROV.current = String(d.current || "");
+  PROV.done = fwIsArr(d.done) ? d.done : [];
+  PROV.error = d.error ? String(d.error) : "";
+  var box = $("fw-prov");
+  if (!PROV.busy && !PROV.error){
+    box.style.display = "none";
+  } else {
+    box.style.display = "block";
+    if (PROV.error && !PROV.busy){
+      $("fw-prov-text").textContent = "内置框架准备提示：" + PROV.error;
+    } else if (PROV.busy){
+      var ph = /deps|依赖/i.test(PROV.phase) ? "安装依赖" : (/extract|unzip|解压/i.test(PROV.phase) ? "解压" : (PROV.phase || "准备中"));
+      $("fw-prov-text").textContent = "正在准备内置框架：" + provName(PROV.current) +
+        "（" + ph + "）" + PROV.done.length + "/" + (Number(d.total) || 4) +
+        (Number(d.elapsedMs) > 0 ? " · " + Math.floor(Number(d.elapsedMs) / 1000) + " 秒" : "");
+    } else {
+      box.style.display = "none";
+    }
+  }
+}
+function provStart(){
+  if (PROV_TIMER) return;
+  PROV_TIMER = setInterval(function () {
+    if (document.hidden) return;
+    provTick();
+    if (!PROV.busy) { provStop(); fwLoad(); }
+  }, 3000);
+  provTick();
+}
+function provStop(){
+  if (PROV_TIMER){ clearInterval(PROV_TIMER); PROV_TIMER = null; }
+}
+$("fw-refresh").onclick = function () { fwLoad(); toast("已刷新"); };
+
+/* ---------- 框架包导入 ---------- */
+var FW_IMP = {files:null, scanning:false, busy:false};
+function fwImportMsg(t){
+  var s = String(t == null ? "" : t).trim();
+  if (s.length > 200) s = s.slice(0, 200) + "…";
+  var a = $("fw-import-msg"), b = $("mk-import-msg");
+  if (a) a.textContent = s;
+  if (b) b.textContent = s;
+}
+function fwImportArr(j){
+  if (!j) return null;
+  if (fwIsArr(j)) return j;
+  var keys = ["files", "items", "packages", "list", "data"];
+  for (var i = 0; i < keys.length; i++) if (fwIsArr(j[keys[i]])) return j[keys[i]];
+  return null;
+}
+function fwBaseName(p){
+  var a = String(p || "").split(/[\\/]/);
+  return a.length ? a[a.length - 1] : "";
+}
+function fwImportPath(it){
+  if (typeof it === "string") return it;
+  if (!it || typeof it !== "object") return "";
+  return String(it.path || it.file || it.fullPath || it.fullpath || it.filepath || it.filePath || it.filename || "");
+}
+function fwImportPaint(){
+  var boxes = [$("fw-import-list"), $("mk-import-list")];
+  var files = FW_IMP.files;
+  var h = "";
+  if (FW_IMP.scanning){
+    h = '<div class="fwempty">扫描中…</div>';
+  } else if (!files || !files.length){
+    h = '<div class="fwempty">把 .fwpkg 放到 Download/Ciallo/ 目录，或点「选择框架包」。</div>';
+  } else {
+    for (var i = 0; i < files.length; i++){
+      var it = files[i] || {};
+      var path = fwImportPath(it);
+      if (!path) continue;
+      var fn = String(it.filename || it.file_name || it.fileName || "") || fwBaseName(path);
+      var id = String(it.id || it.package || it.pkg || "—");
+      var ver = String(it.version || it.ver || "");
+      var name = String(it.name || it.title || fn || id);
+      h += '<div class="importrow"><div class="info"><b>' + fwEsc(name) +
+           (ver ? ' v' + fwEsc(ver.replace(/^v/i, "")) : "") + '</b><br>' +
+           'id: ' + fwEsc(id) + ' · ' + fwEsc(fn) + '</div>' +
+           '<button class="primary" data-fwimport="' + fwEsc(path) + '">导入</button></div>';
+    }
+  }
+  for (var b = 0; b < boxes.length; b++) if (boxes[b]) boxes[b].innerHTML = h;
+}
+function fwScanImport(){
+  if (FW_IMP.scanning) return;
+  FW_IMP.scanning = true;
+  fwImportPaint();
+  setTimeout(function () {
+    var raw = null, err = "";
+    try { raw = call("frameworkScanImport"); } catch (e) { err = String(e); }
+    var j = fwJson(raw);
+    FW_IMP.scanning = false;
+    if (err) fwImportMsg("扫描失败：" + err);
+    else if (j && j.ok === false) fwImportMsg(j.err || "扫描失败");
+    FW_IMP.files = fwImportArr(j) || [];
+    fwImportPaint();
+  }, 40);
+}
+function fwImportOne(path, btn){
+  if (FW_IMP.busy) return;
+  if (!fwHasBridge("frameworkImport")){ fwImportMsg("当前版本不支持导入框架包"); return; }
+  FW_IMP.busy = true;
+  fwImportMsg("");
+  if (btn){ btn.disabled = true; btn.textContent = "导入中…"; }
+  setTimeout(function () {
+    var r = null;
+    try { r = call("frameworkImport", path); } catch (e) { r = "导入失败：" + e; }
+    var txt = (r == null || r === "") ? "导入失败：没有返回结果" : String(r);
+    var j = fwJson(r);
+    var bad = (r == null || r === "");
+    if (j && typeof j === "object"){
+      if (j.ok === false) bad = true;
+      txt = String(j.err || j.msg || txt);
+    }
+    if (!bad && /(失败|错误|异常|无法|缺少|不存在|不是|invalid|error|fail|not\s*found)/i.test(txt)) bad = true;
+    FW_IMP.busy = false;
+    if (bad){
+      fwImportMsg(txt);
+      if (btn){ btn.disabled = false; btn.textContent = "导入"; }
+      return;
+    }
+    toast(txt || "导入完成");
+    setTimeout(function () { fwScanImport(); fwLoad(); }, 1200);
+  }, 40);
+}
+function fwPickFile(){
+  fwImportMsg("");
+  if (!fwHasBridge("frameworkPickFile")){ toast("请把 .fwpkg 放到 Download/Ciallo/ 后点刷新"); return; }
+  try {
+    var r = call("frameworkPickFile");
+    if (r != null && r !== "") toast(String(r));
+  } catch (e) { fwImportMsg("打开文件选择器失败：" + e); }
+}
+(function () {
+  var boxes = [$("fw-import-list"), $("mk-import-list")];
+  for (var b = 0; b < boxes.length; b++){
+    (function (box) {
+      if (!box) return;
+      box.addEventListener("click", function (e) {
+        var el = e.target;
+        while (el && el !== box){
+          if (el.getAttribute){
+            var p = el.getAttribute("data-fwimport");
+            if (p){ fwImportOne(p, el); return; }
+          }
+          el = el.parentNode;
+        }
+      });
+    })(boxes[b]);
+  }
+})();
+$("fw-pick").onclick = fwPickFile;
+$("fw-scan").onclick = fwScanImport;
+$("mk-pick").onclick = fwPickFile;
+$("mk-scan").onclick = fwScanImport;
+
+/* ============================================================
+   插件市场
+   ============================================================ */
+var MK_TAB = "astrbot";
+function marketTab(name){
+  MK_TAB = name;
+  var segs = document.querySelectorAll(".seg button");
+  for (var i = 0; i < segs.length; i++) segs[i].classList.toggle("on", segs[i].getAttribute("data-mk") === name);
+  ["astrbot", "koishi", "local"].forEach(function (k) {
+    var p = $("mk-pane-" + k);
+    if (p) p.classList.toggle("on", k === name);
+  });
+  if (name === "astrbot"){
+    if (PM_MARKET.items === null && !PM_MARKET.loading) pmMarketLoad(PM_MARKET.page || 1);
+    else pmPaintMarket();
+  } else if (name === "koishi"){
+    kmEnter();
+  } else if (name === "local"){
+    if (FW_IMP.files === null) fwScanImport();
+    else fwImportPaint();
+  }
+}
+(function () {
+  var segs = document.querySelectorAll(".seg button");
+  for (var i = 0; i < segs.length; i++){
+    segs[i].onclick = function () { marketTab(this.getAttribute("data-mk")); };
+  }
+})();
+function marketEnter(){
+  if (document.hidden) return;
+  fwLoad();
+  if (FW_IMP.files === null) fwScanImport(); else fwImportPaint();
+  if (MK_TAB === "astrbot"){
+    if (PM_MARKET.items === null && !PM_MARKET.loading) pmMarketLoad(PM_MARKET.page || 1);
+    else pmPaintMarket();
+  } else if (MK_TAB === "koishi"){
+    kmEnter();
+  } else {
+    fwImportPaint();
+  }
+  if (PM_INST === null && !PM_INST_BUSY) pmLoadInstalled();
+  if (KM_INST === null && !KM_INST_BUSY) kmLoadInstalled();
+}
+
+/* ---------- AstrBot 市场 ---------- */
+var PM_INST = null, PM_INST_ERR = false, PM_INST_BUSY = false, PM_INST_LIMIT = 30;
+var PM_UNINST = {}, PM_PENDING = {}, PM_HOST_PENDING = {}, PM_HOST_TIMER = {};
+var PM_MARKET = {items:null, total:0, page:1, pageSize:20, q:"", cached:false, err:"", loading:false};
+var PM_ASTR_VERSION = "";
+function pmReq(path, opt, timeoutMs){
+  return reqOnce(API, path, opt, timeoutMs || 20000).catch(function (err) {
+    if (opt && opt.method && String(opt.method).toUpperCase() === "POST") throw err;
+    return reqOnce(API_ALT, path, opt, timeoutMs || 20000).then(function (d) {
+      var t = API; API = API_ALT; API_ALT = t;
+      return d;
+    }).catch(function () { throw err; });
+  });
+}
+function pmMsg(id, t, color){
+  var el = $(id);
+  if (!el) return;
+  el.textContent = t || "";
+  el.style.color = color || "";
+}
+function pmSrcBadge(it){
+  var s = String((it && (it.source || it.install_source || it.origin || it.from)) || "").toLowerCase();
+  if (/本地|导入|local|file|zip|manual|import/.test(s)) return "本地导入";
+  if (/框架|原生|framework|native|builtin|system|fw/.test(s)) return "框架原生";
+  return "AstrBot 市场";
+}
+function pmInstalledStat(it){
+  var st = String((it && it.status) || "").toLowerCase();
+  if (it && it.enabled === false) return "已停用";
+  if (st === "error" || st === "failed" || (it && it.last_error)) return "出错";
+  if (st === "installing" || st === "loading" || st === "pending") return "安装中";
+  if (st === "stopped" || st === "disabled" || st === "inactive") return "已停止";
+  return "已安装";
+}
+function pmAstrbotRunning(){
+  if (!FW_LIST) return false;
+  for (var i = 0; i < FW_LIST.length; i++){
+    var it = FW_LIST[i] || {};
+    var id = String(it.id || "");
+    if (!(id.toLowerCase() === "astrbot" || /astrbot/i.test(String(it.name || "")))) continue;
+    if (String(it.status || (FW_ST[id] && FW_ST[id].status) || "") === "running") return true;
+  }
+  return false;
+}
+function pmPanelUnreachable(msg){
+  return /面板|不可达|unreachable|not.?reachable|connect|连接|refused|超时|timeout/i.test(String(msg || ""));
+}
+function pmParseVer(v){
+  var m = String(v == null ? "" : v).match(/\d+(?:\.\d+){0,3}/);
+  if (!m) return [0];
+  return m[0].split(".").map(function (x) { return parseInt(x, 10) || 0; });
+}
+function pmVerCmp(a, b){
+  var n = Math.max(a.length, b.length);
+  for (var i = 0; i < n; i++){
+    var x = a[i] || 0, y = b[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+function pmAstrbotVersion(){
+  if (PM_ASTR_VERSION) return PM_ASTR_VERSION;
+  var raw = null;
+  try { if (fwHasBridge("astrbotVersion")) raw = call("astrbotVersion"); } catch (e) {}
+  var s = String(raw == null ? "" : raw).trim();
+  var m = s.match(/\d+(?:\.\d+){0,3}/);
+  PM_ASTR_VERSION = m ? m[0] : "4.30.3";
+  return PM_ASTR_VERSION;
+}
+function pmVersionOk(req, cur){
+  req = String(req == null ? "" : req).trim();
+  if (!req) return true;
+  var parts = req.split(/[,，;；\s]+/).filter(function (x) { return !!x; });
+  if (!parts.length) return true;
+  var ca = pmParseVer(cur);
+  for (var i = 0; i < parts.length; i++){
+    var m = parts[i].match(/^(>=|<=|>|<|==|=|~|\^)?\s*v?(\d+(?:\.\d+){0,3})/);
+    if (!m) continue;
+    var op = m[1] || ">=";
+    var ra = pmParseVer(m[2]);
+    var c = pmVerCmp(ca, ra);
+    if (op === ">=" && c < 0) return false;
+    if (op === ">" && c <= 0) return false;
+    if (op === "<=" && c > 0) return false;
+    if (op === "<" && c >= 0) return false;
+    if ((op === "=" || op === "==") && c !== 0) return false;
+    if ((op === "~" || op === "^") && c < 0) return false;
+  }
+  return true;
+}
+function pmMarkInstalled(mid, version){
+  var items = (PM_MARKET && PM_MARKET.items) || [];
+  for (var i = 0; i < items.length; i++){
+    var it = items[i] || {};
+    var id = String(it.market_id == null ? "" : it.market_id) || String(it.name == null ? "" : it.name);
+    if (id !== String(mid)) continue;
+    it.installed = true;
+    it.installed_version = String(version || it.version || "");
+  }
+}
+function pmPendHtml(mid){
+  var p = mid ? PM_PENDING[mid] : null;
+  if (!p) return "";
+  if (p.hostBusy) return '<div class="pmmsg">' + fwEsc(p.message || "安装中…") + '</div>';
+  if (p.hostOk) return '<div class="pmmsg ok">已安装，待重启加载</div>';
+  if (p.host && p.phase === "error"){
+    return '<div class="pmmsg err">' + fwEsc(p.message || "安装失败") + '</div>' +
+      (p.log ? '<details class="pmdetails"><summary>查看日志</summary><pre class="pmlog">' + fwEsc(p.log) + '</pre></details>' : '');
+  }
+  if (p.phase === "warning"){
+    return '<div class="pmmsg warn">' + fwEsc(p.message || "版本检查未通过，确认后仍要安装") + '</div>' +
+      '<div class="actions"><button class="ghost" data-pmforce="' + fwEsc(mid) +
+      '" data-name="' + fwEsc(p.name || "") + '" data-author="' + fwEsc(p.author || "") +
+      '" data-ver="' + fwEsc(p.ver || "") + '">仍要安装</button></div>';
+  }
+  if (p.phase === "error") return '<div class="pmmsg err">' + fwEsc(p.message || "安装失败") + '</div>';
+  if (p.phase === "ok") return '<div class="pmmsg ok">已安装</div>';
+  return "";
+}
+function pmPaintMarket(){
+  var list = $("pm-market-list");
+  if (!list) return;
+  var M = PM_MARKET;
+  var vnote = $("pm-market-note");
+  if (vnote) vnote.textContent = M.cached ? "缓存" : "";
+  var pager = $("pm-pager"), info = $("pm-pageinfo"), prev = $("pm-prev"), next = $("pm-next");
+  if (M.err){
+    pmMsg("pm-market-msg", "");
+    list.innerHTML = '<div class="fwempty">' + fwEsc(M.err) + '</div>';
+    if (pager) pager.style.display = "none";
+    return;
+  }
+  if (!M.items){ list.innerHTML = '<div class="fwempty">读取中…</div>'; if (pager) pager.style.display = "none"; return; }
+  if (!M.items.length){ pmMsg("pm-market-msg", ""); list.innerHTML = '<div class="fwempty">没有找到插件</div>'; if (pager) pager.style.display = "none"; return; }
+  pmMsg("pm-market-msg", "共 " + M.total + " 个" + (M.q ? "（搜索：" + M.q + "）" : ""));
+  var curVer = pmAstrbotVersion();
+  var astrun = pmAstrbotRunning();
+  var hostAvail = fwHasBridge("marketHostInstall");
+  var h = "";
+  for (var i = 0; i < M.items.length; i++){
+    var it = M.items[i] || {};
+    var mid = String(it.market_id == null ? "" : it.market_id) || String(it.name == null ? "" : it.name);
+    var disp = String(it.display_name || it.name || mid || "未命名插件");
+    var author = String(it.author || it.author_name || "");
+    var ver = String(it.version || "");
+    var stars = Number(it.stars);
+    var req = String(it.astrbot_version || it.astrbotVersion || it.requires_astrbot || "");
+    var compat = pmVersionOk(req, curVer);
+    var desc = String(it.desc || it.description || it.summary || "");
+    var p = mid ? PM_PENDING[mid] : null;
+    var installed = !!(it.installed === true || (p && (p.phase === "ok" || p.hostOk)));
+    var localVer = String(it.installed_version || (p && p.installedVersion) || "");
+    var marketVer = ver.replace(/^v/i, "");
+    var updatable = !!(installed && localVer && marketVer && localVer.replace(/^v/i, "") !== marketVer);
+    var hostMode = !astrun || !!(p && p.host);
+    var hostBusy = !!(p && p.hostBusy);
+    var hostOk = !!(p && p.hostOk);
+    var disabled = !!(p && (p.busy || p.phase === "ok" || hostOk)) || (hostMode && !hostAvail);
+    var btnTxt, btn;
+    if (installed){
+      btn = '<button type="button" class="pminst done" disabled>已安装</button>';
+    } else if (!compat){
+      btn = '<button type="button" class="pminst" data-pmblock="' + fwEsc(mid) + '" data-req="' + fwEsc(req) + '" data-cur="' + fwEsc(curVer) + '">需升级 AstrBot</button>';
+    } else if (hostMode){
+      var downloadUrl = String(it.download_url || it.downloadUrl || "");
+      var repoUrl = String(it.repo || it.repository || "");
+      btn = '<button type="button" class="pminst" data-pmhost="' + fwEsc(mid) +
+        '" data-name="' + fwEsc(disp) + '" data-download="' + fwEsc(downloadUrl) +
+        '" data-repo="' + fwEsc(repoUrl) + '"' + (disabled ? " disabled" : "") + '>' +
+        (hostBusy ? "安装中…" : (hostOk ? "待重启加载" : (hostAvail ? "宿主安装（不启动框架）" : "框架未运行"))) + '</button>';
+    } else {
+      btn = '<button type="button" class="pminst" data-pminst="' + fwEsc(mid) +
+        '" data-name="' + fwEsc(disp) + '" data-author="' + fwEsc(author) + '" data-ver="' + fwEsc(ver) + '"' +
+        (disabled ? " disabled" : "") + '>' + ((p && p.busy) ? "安装中…" : "安装") + '</button>';
+    }
+    h += '<div class="pmmrow"><div class="pmmhead"><span class="pmmname">' + fwEsc(disp) + '</span>' +
+         (installed ? '<span class="badge ok">已安装</span>' : '') +
+         (compat ? '' : '<span class="badge warn">不兼容</span>') +
+         (isFinite(stars) && stars > 0 ? '<span class="pmver">★ ' + (stars >= 1000 ? (Math.round(stars / 100) / 10) + "k" : String(Math.round(stars))) + '</span>' : '') +
+         '</div><div class="pmmmeta">' + (author ? "作者 " + fwEsc(author) : "作者 —") +
+         (ver ? " · v" + fwEsc(ver.replace(/^v/i, "")) : "") +
+         (req ? ' · 需 AstrBot ' + fwEsc(req) : "") + '</div>' +
+         (desc ? '<div class="pmmdesc">' + fwEsc(desc) + '</div>' : "") +
+         (updatable ? '<div class="pmmsg warn">可更新（本地 ' + fwEsc(localVer) + ' → 市场 ' + fwEsc(ver) + '）</div>' : '') +
+         btn + pmPendHtml(mid) + '</div>';
+  }
+  list.innerHTML = h;
+  if (pager && info && prev && next){
+    pager.style.display = "flex";
+    var pages = Math.max(1, Math.ceil(M.total / M.pageSize));
+    info.textContent = "共 " + M.total + " 个 · 第 " + M.page + "/" + pages + " 页";
+    prev.disabled = (M.page <= 1) || M.loading;
+    next.disabled = (M.page >= pages) || M.loading;
+  }
+}
+function pmMarketLoad(page){
+  if (PM_MARKET.loading) return Promise.resolve(null);
+  var M = PM_MARKET;
+  var p = Math.max(1, Math.floor(Number(page) || 1));
+  M.loading = true;
+  var btn = $("pm-search");
+  if (btn){ btn.disabled = true; btn.textContent = "搜索中…"; }
+  var path = "/api/market/astrbot/list?q=" + encodeURIComponent(M.q) + "&page=" + p + "&page_size=" + M.pageSize;
+  if (!M.items) pmPaintMarket();
+  return pmReq(path, null, 25000).then(function (d) {
+    if (!d || d.ok === false) throw new Error((d && (d.message || d.error)) || "not ready");
+    M.items = fwIsArr(d.items) ? d.items : [];
+    var tot = Number(d.total);
+    M.total = (isFinite(tot) && tot >= 0) ? tot : M.items.length;
+    M.page = p;
+    M.cached = !!d.cached;
+    M.err = "";
+  }).catch(function () {
+    M.items = null;
+    M.err = "市场服务未就绪；可以在框架里打开 AstrBot 面板安装插件。";
+  }).then(function () {
+    M.loading = false;
+    if (btn){ btn.disabled = false; btn.textContent = "搜索"; }
+    pmPaintMarket();
+    return M.items;
+  });
+}
+function pmInstall(mid, name, author, ver, ignoreCheck){
+  if (!mid) return;
+  var p = PM_PENDING[mid];
+  if (p && p.busy) return;
+  PM_PENDING[mid] = {busy:true, phase:"", message:"", name:name || "", author:author || "", ver:ver || ""};
+  pmPaintMarket();
+  pmReq("/api/market/astrbot/install", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({market_id: String(mid), ignore_version_check: !!ignoreCheck})
+  }, 90000).then(function (d) {
+    var status = String((d && (d.status || d.result)) || "").toLowerCase();
+    var msg = String((d && (d.message || d.msg || d.error)) || "");
+    var base = {busy:false, name:name || "", author:author || "", ver:ver || ""};
+    if (d && d.ok === false && status !== "warning") status = "error";
+    if (status === "ok"){
+      PM_PENDING[mid] = Object.assign(base, {phase:"ok", message: msg || "已安装"});
+      PM_PENDING[mid].installedVersion = String(ver || "");
+      pmMarkInstalled(mid, ver || "");
+      toast("已安装，重启框架后生效");
+      pmLoadInstalled("quiet");
+    } else if (status === "warning"){
+      PM_PENDING[mid] = Object.assign(base, {phase:"warning", message: msg || "版本检查未通过，确认后仍要安装"});
+    } else {
+      var hostFallback = (pmPanelUnreachable(msg) || !pmAstrbotRunning()) && fwHasBridge("marketHostInstall");
+      PM_PENDING[mid] = Object.assign(base, {phase:"error", host:hostFallback, message: msg || "安装失败"});
+    }
+  }).catch(function (e) {
+    var em = (e && e.message ? e.message : "市场服务未就绪");
+    PM_PENDING[mid] = {busy:false, phase:"error",
+      host:(pmPanelUnreachable(em) || !pmAstrbotRunning()) && fwHasBridge("marketHostInstall"),
+      message:"安装失败：" + em, name:name || "", author:author || "", ver:ver || ""};
+  }).then(function () { pmPaintMarket(); });
+}
+function pmHostInstall(mid, name, downloadUrl, repo){
+  if (!mid || !fwHasBridge("marketHostInstall")) return;
+  var p = PM_PENDING[mid];
+  if (p && p.busy) return;
+  PM_PENDING[mid] = {busy:true, host:true, hostBusy:true, phase:"", message:"下载中…", name:name || "", log:""};
+  var phases = ["下载中…", "解压中…", "安装依赖…"], n = 0;
+  if (PM_HOST_TIMER[mid]) clearInterval(PM_HOST_TIMER[mid]);
+  PM_HOST_TIMER[mid] = setInterval(function () {
+    var pp = PM_PENDING[mid];
+    if (!pp || !pp.hostBusy){ clearInterval(PM_HOST_TIMER[mid]); PM_HOST_TIMER[mid] = null; return; }
+    pp.message = phases[n % phases.length]; n++;
+    pmPaintMarket();
+  }, 1200);
+  pmPaintMarket();
+  setTimeout(function () {
+    var raw = null;
+    try { raw = call("marketHostInstall", mid, name || "", downloadUrl || "", repo || ""); } catch (e) { raw = null; }
+    var r = fwJson(raw) || {};
+    if (PM_HOST_TIMER[mid]){ clearInterval(PM_HOST_TIMER[mid]); PM_HOST_TIMER[mid] = null; }
+    if (r.ok === true){
+      PM_PENDING[mid] = {busy:false, host:true, hostOk:true, phase:"ok",
+        message:"已安装，" + (r.needs_restart === false ? "可直接使用" : "待重启加载"), name:name || ""};
+      PM_HOST_PENDING[mid] = true;
+      if (name) PM_HOST_PENDING[name] = true;
+      pmMarkInstalled(mid, "");
+      toast("已安装，重启框架后生效");
+      pmLoadInstalled("quiet");
+    } else {
+      var log = String(r.log || r.error || "安装失败");
+      var lines = log.split("\n").slice(-8).join("\n");
+      PM_PENDING[mid] = {busy:false, host:true, phase:"error",
+        message:String(r.error || "安装失败").slice(0, 180), log:lines, name:name || ""};
+    }
+    pmPaintMarket();
+  }, 50);
+}
+function pmPaintInstalled(){
+  var box = $("pm-installed");
+  if (!box) return;
+  var note = $("pm-installed-note");
+  if (PM_INST === null){
+    box.innerHTML = '<div class="fwempty">' + (PM_INST_ERR ? "插件服务未就绪" : "读取中…") + '</div>';
+    if (note) note.textContent = PM_INST_ERR ? "" : "读取中…";
+    return;
+  }
+  if (note) note.textContent = (PM_INST.length || 0) + " 个";
+  if (!PM_INST.length){ box.innerHTML = '<div class="fwempty">还没装 AstrBot 插件</div>'; return; }
+  var fwId = "astrbot";
+  var h = "";
+  var rows = PM_INST.slice(0, PM_INST_LIMIT);
+  for (var i = 0; i < rows.length; i++){
+    var it = rows[i] || {};
+    var pid = String(it.plugin_id || it.id || it.name || "");
+    if (!pid) continue;
+    var name = String(it.display_name || it.name || pid);
+    var ver = String(it.version || "");
+    var src = pmSrcBadge(it);
+    var stat = pmInstalledStat(it);
+    var pending = !!(it.pending_restart || it.pendingRestart || PM_HOST_PENDING[pid] || PM_HOST_PENDING[it.name]);
+    var del = PM_UNINST[pid]
+      ? '<button class="del" disabled>卸载中…</button>'
+      : '<button class="del" data-pmact="uninstall" data-pid="' + fwEsc(pid) + '" data-name="' + fwEsc(name) + '">卸载</button>';
+    h += '<div class="pmrow"><div class="pmtop"><span class="pmname">' + fwEsc(name) + '</span>' +
+         (ver ? '<span class="pmver">v' + fwEsc(ver.replace(/^v/i, "")) + '</span>' : '') +
+         '</div><div class="pmmeta2"><span class="badge">' + fwEsc(src) + '</span>' +
+         (pending ? '<span class="pmver">待重启</span>' : '') +
+         '<span class="badge">' + fwEsc(stat) + '</span></div>' +
+         '<div class="pmbtns"><button data-pmact="open" data-open="' + fwEsc(fwId) + '">打开面板</button>' + del + '</div></div>';
+  }
+  if (PM_INST.length > rows.length){
+    h += '<button type="button" class="ghost" data-pmmore="1" style="margin-top:8px">加载更多（还有 ' + (PM_INST.length - rows.length) + ' 条）</button>';
+  }
+  box.innerHTML = h;
+}
+function pmLoadInstalled(quiet){
+  if (PM_INST_BUSY || document.hidden) return Promise.resolve(null);
+  PM_INST_BUSY = true;
+  var btn = $("pm-refresh");
+  if (btn && !quiet){ btn.disabled = true; btn.textContent = "刷新中…"; }
+  return pmReq("/api/market/astrbot/installed", null, 15000).then(function (d) {
+    if (!d || d.ok === false) throw new Error((d && (d.message || d.error)) || "not ready");
+    PM_INST = fwIsArr(d.items) ? d.items : [];
+    PM_INST_ERR = false;
+    PM_INST_LIMIT = 30;
+  }).catch(function () {
+    PM_INST = null;
+    PM_INST_ERR = true;
+  }).then(function () {
+    PM_INST_BUSY = false;
+    if (btn){ btn.disabled = false; btn.textContent = "刷新"; }
+    pmPaintInstalled();
+    return PM_INST;
+  });
+}
+function pmUninstall(pid, name){
+  if (!pid || PM_UNINST[pid]) return;
+  askConfirm("卸载插件「" + (name || pid) + "」？", "卸载", "取消").then(function (ok) {
+    if (!ok) return;
+    PM_UNINST[pid] = true;
+    pmPaintInstalled();
+    pmReq("/api/market/astrbot/uninstall", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({plugin_id: String(pid)})
+    }, 30000).then(function (d) {
+      if (!d || d.ok === false) throw new Error((d && (d.message || d.error)) || "卸载失败");
+      toast("已卸载");
+      return pmLoadInstalled("quiet");
+    }).catch(function (e) {
+      toast("卸载失败：" + (e && e.message ? e.message : "服务未就绪"));
+    }).then(function () {
+      PM_UNINST[pid] = false;
+      pmPaintInstalled();
+    });
+  });
+}
+function pmDoSearch(){
+  var q = $("pm-q");
+  PM_MARKET.q = q ? String(q.value || "").trim() : "";
+  PM_MARKET.items = null;
+  PM_MARKET.err = "";
+  pmPaintMarket();
+  pmMarketLoad(1);
+}
+$("pm-search").onclick = pmDoSearch;
+$("pm-prev").onclick = function () { if (PM_MARKET.page > 1) pmMarketLoad(PM_MARKET.page - 1); };
+$("pm-next").onclick = function () { pmMarketLoad(PM_MARKET.page + 1); };
+$("pm-q").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); pmDoSearch(); }
+});
+$("pm-refresh").onclick = function () { pmLoadInstalled(); };
+$("pm-open-panel").onclick = function () { openFwAuth("astrbot", fwPortOf("astrbot"), "/"); };
+(function () {
+  var box = $("pm-installed");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      if (el.getAttribute){
+        var act = el.getAttribute("data-pmact");
+        if (act === "open"){ openFwAuth(el.getAttribute("data-open") || "astrbot", fwPortOf("astrbot"), "/"); return; }
+        if (act === "uninstall"){ pmUninstall(el.getAttribute("data-pid") || "", el.getAttribute("data-name") || ""); return; }
+        if (el.getAttribute("data-pmmore")){ PM_INST_LIMIT += 30; pmPaintInstalled(); return; }
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+(function () {
+  var box = $("pm-market-list");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      if (el.getAttribute){
+        var force = el.getAttribute("data-pmforce");
+        if (force){
+          pmInstall(force, el.getAttribute("data-name") || "", el.getAttribute("data-author") || "",
+            el.getAttribute("data-ver") || "", true);
+          return;
+        }
+        var host = el.getAttribute("data-pmhost");
+        if (host){
+          pmHostInstall(host, el.getAttribute("data-name") || "", el.getAttribute("data-download") || "",
+            el.getAttribute("data-repo") || "");
+          return;
+        }
+        var block = el.getAttribute("data-pmblock");
+        if (block){
+          toast("该插件要求 AstrBot " + (el.getAttribute("data-req") || "更高版本") +
+                "，当前 " + (el.getAttribute("data-cur") || pmAstrbotVersion()));
+          return;
+        }
+        var mid = el.getAttribute("data-pminst");
+        if (mid){
+          askConfirm("安装插件「" + (el.getAttribute("data-name") || mid) + "」？\n作者：" +
+            (el.getAttribute("data-author") || "—") + "\n版本：" +
+            (el.getAttribute("data-ver") ? "v" + String(el.getAttribute("data-ver")).replace(/^v/i, "") : "—"),
+            "安装", "取消").then(function (ok) {
+            if (ok) pmInstall(mid, el.getAttribute("data-name") || "", el.getAttribute("data-author") || "",
+              el.getAttribute("data-ver") || "", false);
+          });
+          return;
+        }
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+function fwPortOf(id){
+  var key = String(id || "");
+  var st = FW_ST[key] || {};
+  if (Number(st.port) > 0) return Number(st.port);
+  if (FW_LIST){
+    for (var i = 0; i < FW_LIST.length; i++){
+      if (String(FW_LIST[i].id || "") === key && Number(FW_LIST[i].port) > 0) return Number(FW_LIST[i].port);
+    }
+  }
+  return 0;
+}
+
+/* ---------- Koishi 市场 ---------- */
+var KM_MARKET = {items:null, total:0, page:1, pageSize:20, q:"", cached:false, err:"", loading:false};
+var KM_INST = null, KM_INST_ERR = false, KM_INST_BUSY = false, KM_BUSY = {};
+function kmMsg(t, bad){
+  var el = $("km-msg");
+  if (!el) return;
+  el.textContent = t || "";
+  el.style.color = bad ? "var(--bad)" : "";
+}
+function kmNum(n){
+  n = Number(n);
+  if (!isFinite(n) || n < 0) return "—";
+  if (n >= 1000000) return (Math.round(n / 100000) / 10) + "M";
+  if (n >= 1000) return (Math.round(n / 100) / 10) + "k";
+  return String(Math.round(n));
+}
+function kmSize(it){
+  var mb = Number(it && it.install_size_mb);
+  if (isFinite(mb) && mb > 0) return mb;
+  var b = Number(it && it.install_size);
+  if (isFinite(b) && b > 0) return b / 1048576;
+  return 0;
+}
+function kmSizeText(mb){
+  if (!isFinite(mb) || mb <= 0) return "—";
+  if (mb >= 1024) return (mb / 1024).toFixed(1) + " GB";
+  return mb.toFixed(mb >= 10 ? 0 : 1) + " MB";
+}
+function kmErrText(e){
+  var code = String((e && (e.code || (e.payload && (e.payload.code || e.payload.error_code)))) || "").toLowerCase();
+  var msg = String((e && e.message) || e || "");
+  var low = (msg + " " + code).toLowerCase();
+  if (e && e.http === 404) return "Koishi 市场服务未就绪";
+  if (/network|timeout|timed out|unreachable|econn|enet|failed to fetch|abort/.test(low) || /network_error|timeout|unreachable/.test(code)){
+    return "Koishi 市场连不上（境外服务，可能需要代理）。可改用本地导入或框架面板安装";
+  }
+  if (/rate.?limit|too many|429/.test(low)) return "请求过于频繁，请 1 分钟后再试";
+  var s = msg.trim();
+  if (s.length > 120) s = s.slice(0, 120) + "…";
+  return s || "Koishi 市场服务未就绪";
+}
+function kmPaintMarket(){
+  var list = $("km-list");
+  if (!list) return;
+  var M = KM_MARKET;
+  var note = $("km-note"), pager = $("km-pager"), info = $("km-pageinfo");
+  var prev = $("km-prev"), next = $("km-next");
+  if (note) note.textContent = M.cached ? "缓存" : "";
+  if (M.err){ kmMsg(""); list.innerHTML = '<div class="fwempty">' + fwEsc(M.err) + '</div>'; if (pager) pager.style.display = "none"; return; }
+  if (!M.items){ list.innerHTML = '<div class="fwempty">读取中…</div>'; if (pager) pager.style.display = "none"; return; }
+  if (!M.items.length){ list.innerHTML = '<div class="fwempty">没有找到插件</div>'; if (pager) pager.style.display = "none"; return; }
+  kmMsg("共 " + M.total + " 个" + (M.q ? "（搜索：" + M.q + "）" : ""));
+  var h = "";
+  for (var i = 0; i < M.items.length; i++){
+    var it = M.items[i] || {};
+    var pkg = String(it.package || it.name || "");
+    if (!pkg) continue;
+    var name = String(it.name || pkg);
+    var desc = String(it.desc || it.description || it.summary || "");
+    var ver = String(it.version || "");
+    var dl = Number(it.downloads);
+    var size = kmSize(it);
+    var blocked = !!it.blocked;
+    var busy = !!KM_BUSY[pkg];
+    h += '<div class="pmmrow"><div class="pmmhead"><span class="pmmname">' + fwEsc(pkg) + '</span>' +
+         (ver ? '<span class="pmver">v' + fwEsc(ver.replace(/^v/i, "")) + '</span>' : '') + '</div>' +
+         '<div class="pmmmeta">' + (isFinite(dl) && dl > 0 ? "下载 " + kmNum(dl) + " · " : "") +
+         '体积 ' + kmSizeText(size) + '</div>' +
+         (desc ? '<div class="pmmdesc">' + fwEsc(desc) + '</div>' : "") +
+         (blocked ? '<div class="pmmsg warn">体积过大（4GB 设备不建议）' + (it.blocked_reason ? " · " + fwEsc(it.blocked_reason) : '') + '</div>'
+                  : (size > 50 ? '<div class="pmmsg warn">体积较大（>50MB），4GB 设备慎装</div>' : '')) +
+         '<button type="button" class="pminst" data-kminstall="' + fwEsc(pkg) + '" data-name="' + fwEsc(name) +
+         '" data-ver="' + fwEsc(ver) + '" data-size="' + size + '"' + ((blocked || busy) ? " disabled" : "") + '>' +
+         (busy ? "安装中…" : (blocked ? "不可安装" : "安装")) + '</button></div>';
+  }
+  list.innerHTML = h;
+  if (pager && info && prev && next){
+    pager.style.display = "flex";
+    var pages = Math.max(1, Math.ceil(M.total / M.pageSize));
+    info.textContent = "共 " + M.total + " 个 · 第 " + M.page + "/" + pages + " 页";
+    prev.disabled = (M.page <= 1) || M.loading;
+    next.disabled = (M.page >= pages) || M.loading;
+  }
+}
+function kmMarketLoad(page){
+  if (KM_MARKET.loading) return Promise.resolve(null);
+  var M = KM_MARKET;
+  var p = Math.max(1, Math.floor(Number(page) || 1));
+  M.loading = true;
+  var btn = $("km-search");
+  if (btn){ btn.disabled = true; btn.textContent = "搜索中…"; }
+  var path = "/api/market/koishi/list?q=" + encodeURIComponent(M.q) + "&page=" + p + "&page_size=" + M.pageSize;
+  if (!M.items) kmPaintMarket();
+  return pmReq(path, null, 25000).then(function (d) {
+    if (!d || d.ok === false){
+      var er = new Error((d && (d.message || d.error)) || "not ready");
+      er.code = d && (d.code || d.error_code);
+      er.payload = d;
+      er.http = 200;
+      throw er;
+    }
+    M.items = fwIsArr(d.items) ? d.items : [];
+    var tot = Number(d.total);
+    M.total = (isFinite(tot) && tot >= 0) ? tot : M.items.length;
+    M.page = p;
+    M.cached = !!d.cached;
+    M.err = "";
+  }).catch(function (e) {
+    M.items = null;
+    M.err = kmErrText(e);
+  }).then(function () {
+    M.loading = false;
+    if (btn){ btn.disabled = false; btn.textContent = "搜索"; }
+    kmPaintMarket();
+    return M.items;
+  });
+}
+function kmPaintInstalled(){
+  var box = $("km-installed");
+  if (!box) return;
+  var note = $("km-installed-note");
+  if (KM_INST === null){
+    box.innerHTML = '<div class="fwempty">' + (KM_INST_ERR ? "Koishi 市场服务未就绪" : "读取中…") + '</div>';
+    if (note) note.textContent = "";
+    return;
+  }
+  if (note) note.textContent = (KM_INST.length || 0) + " 个";
+  if (!KM_INST.length){ box.innerHTML = '<div class="fwempty">还没装 Koishi 插件</div>'; return; }
+  var h = "";
+  for (var i = 0; i < KM_INST.length; i++){
+    var it = KM_INST[i] || {};
+    var pkg = String(it.pkg || it.package || it.name || "");
+    if (!pkg) continue;
+    var ver = String(it.version || "");
+    var mb = Number(it.size_mb);
+    h += '<div class="pmrow"><div class="pmtop"><span class="pmname">' + fwEsc(pkg) + '</span>' +
+         (ver ? '<span class="pmver">v' + fwEsc(ver.replace(/^v/i, "")) + '</span>' : '') +
+         '</div><div class="pmmeta2">' + (isFinite(mb) && mb > 0 ? "体积 " + kmSizeText(mb) + " · " : "") +
+         (it.on_disk === false ? "文件缺失" : "已落盘") + '</div>' +
+         '<div class="pmbtns"><button class="del" data-kmuninstall="' + fwEsc(pkg) +
+         '" data-ver="' + fwEsc(ver) + '">卸载</button></div></div>';
+  }
+  box.innerHTML = h;
+}
+function kmLoadInstalled(quiet){
+  if (KM_INST_BUSY || document.hidden) return Promise.resolve(null);
+  KM_INST_BUSY = true;
+  return pmReq("/api/market/koishi/installed", null, 15000).then(function (d) {
+    if (!d || d.ok === false) throw new Error((d && (d.message || d.error)) || "not ready");
+    KM_INST = fwIsArr(d.items) ? d.items : [];
+    KM_INST_ERR = false;
+  }).catch(function () {
+    var raw = null;
+    try { raw = call("frameworkMarketInstalled", "koishi"); } catch (e) {}
+    var j = fwJson(raw);
+    var arr = fwIsArr(j) ? j : (j && fwIsArr(j.items) ? j.items : (j && fwIsArr(j.plugins) ? j.plugins : (j && fwIsArr(j.installed) ? j.installed : null)));
+    if (arr){ KM_INST = arr; KM_INST_ERR = false; }
+    else { KM_INST = null; KM_INST_ERR = true; }
+  }).then(function () {
+    KM_INST_BUSY = false;
+    kmPaintInstalled();
+    return KM_INST;
+  });
+}
+function kmRecord(pkg, ver, action){
+  pmReq("/api/market/koishi/record", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({pkg: String(pkg), version: String(ver || ""), action: String(action)})
+  }, 10000).catch(function () {});
+}
+function kmInstall(pkg, ver, name, sizeMb, btn){
+  if (!pkg || KM_BUSY[pkg]) return;
+  var size = Number(sizeMb);
+  if (!isFinite(size) || size < 0) size = 0;
+  askConfirm("安装 Koishi 插件「" + pkg + "」？\n版本：" + (ver || "—") +
+             (size > 0 ? "\n体积：" + kmSizeText(size) : ""), "安装").then(function (ok) {
+    if (!ok) return;
+    if (!fwHasBridge("frameworkMarketInstallWait")){ kmMsg("Koishi 市场服务未就绪", true); return; }
+    KM_BUSY[pkg] = true;
+    if (btn){ btn.disabled = true; btn.textContent = "安装中…"; }
+    kmMsg("正在安装 " + pkg + "…（可能需要 30~120 秒）");
+    setTimeout(function () {
+      var raw = null;
+      try { raw = call("frameworkMarketInstallWait", "koishi", pkg, ver || "", Math.ceil(size)); } catch (e) { raw = null; }
+      var r = fwJson(raw) || {};
+      KM_BUSY[pkg] = false;
+      if (r.ok === true){
+        toast("已安装");
+        kmMsg(r.restarted ? "已安装并重启 Koishi" : "已安装（重启 Koishi 后生效）");
+        kmRecord(pkg, ver, "install");
+        kmMarketLoad(KM_MARKET.page || 1);
+        kmLoadInstalled("quiet");
+        return;
+      }
+      var log = String(r.log || r.err || r.error || "安装失败");
+      if (log.length > 300) log = "…" + log.slice(-300);
+      kmMsg("安装失败：" + log, true);
+      kmPaintMarket();
+    }, 50);
+  });
+}
+function kmUninstall(pkg, ver, btn){
+  if (!pkg) return;
+  askConfirm("卸载 Koishi 插件「" + pkg + "」？", "卸载").then(function (ok) {
+    if (!ok) return;
+    if (!fwHasBridge("frameworkMarketUninstall")){ toast("Koishi 市场服务未就绪"); return; }
+    if (btn){ btn.disabled = true; btn.textContent = "卸载中…"; }
+    setTimeout(function () {
+      var raw = null;
+      try { raw = call("frameworkMarketUninstall", "koishi", pkg); } catch (e) { raw = null; }
+      var r = fwJson(raw) || {};
+      if (r.ok === true){
+        toast("已卸载");
+        kmRecord(pkg, ver, "uninstall");
+        kmLoadInstalled("quiet");
+        kmMarketLoad(KM_MARKET.page || 1);
+        return;
+      }
+      var log = String(r.log || r.err || r.error || "卸载失败");
+      if (log.length > 300) log = "…" + log.slice(-300);
+      toast("卸载失败：" + log);
+      if (btn){ btn.disabled = false; btn.textContent = "卸载"; }
+    }, 50);
+  });
+}
+function kmEnter(){
+  if (document.hidden) return;
+  if (KM_MARKET.items === null && !KM_MARKET.loading && !KM_MARKET.err) kmMarketLoad(1);
+  else kmPaintMarket();
+  kmLoadInstalled();
+}
+function kmDoSearch(){
+  var q = $("km-q");
+  KM_MARKET.q = q ? String(q.value || "").trim() : "";
+  KM_MARKET.items = null;
+  KM_MARKET.err = "";
+  kmPaintMarket();
+  kmMarketLoad(1);
+}
+$("km-search").onclick = kmDoSearch;
+$("km-prev").onclick = function () { if (KM_MARKET.page > 1) kmMarketLoad(KM_MARKET.page - 1); };
+$("km-next").onclick = function () { kmMarketLoad(KM_MARKET.page + 1); };
+$("km-q").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); kmDoSearch(); }
+});
+$("km-open-panel").onclick = function () { openFwAuth("koishi", fwPortOf("koishi"), "/"); };
+$("km-local").onclick = function () { marketTab("local"); };
+(function () {
+  var box = $("km-list");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      if (el.getAttribute){
+        var pkg = el.getAttribute("data-kminstall");
+        if (pkg != null && pkg !== ""){
+          kmInstall(pkg, el.getAttribute("data-ver") || "", el.getAttribute("data-name") || "",
+            el.getAttribute("data-size") || "0", el);
+          return;
+        }
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+(function () {
+  var box = $("km-installed");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      if (el.getAttribute){
+        var pkg = el.getAttribute("data-kmuninstall");
+        if (pkg != null && pkg !== ""){ kmUninstall(pkg, el.getAttribute("data-ver") || "", el); return; }
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+
+/* ============================================================
+   设置页：模型 / 备份 / 日志 / 关于
+   ============================================================ */
+var MODEL = null;
+function updateModelBanner(configured){
+  $("model-banner").style.display = configured ? "none" : "flex";
+}
+function paintModel(d){
+  MODEL = d || {};
+  var configured = !!(MODEL.configured || MODEL.key_set);
+  setBadge("model-badge", configured ? "已配置" : "未配置", configured ? "ok" : "warn");
+  if ($("model-url") && document.activeElement !== $("model-url")) $("model-url").value = MODEL.base_url || "";
+  if ($("model-name") && document.activeElement !== $("model-name")) $("model-name").value = MODEL.model || "";
+  var key = $("model-key");
+  if (key) key.placeholder = MODEL.key_set ? ("已保存（" + (MODEL.key_hint || "已设置") + "），留空不修改") : "未设置，请填写 API Key";
+  $("model-state").textContent = configured
+    ? ("当前配置：" + (MODEL.model || "—") + " · Key " + (MODEL.key_hint || "已设置") + " · 地址 " + (MODEL.base_url || "—"))
+    : "还没有配置模型 Key。";
+  updateModelBanner(configured);
+}
+function loadModel(){
+  return api("/api/model", null, 8000).then(function (d) {
+    paintModel(d);
+    return d;
+  }).catch(function () {
+    setBadge("model-badge", "读取失败", "bad");
+    updateModelBanner(true);
+    return null;
+  });
+}
+var MODEL_PRESETS = {
+  deepseek: {url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat"},
+  siliconflow: {url: "https://api.siliconflow.cn/v1/chat/completions", model: "deepseek-ai/DeepSeek-V3"},
+  openai: {url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini"},
+  custom: {url: "", model: ""}
+};
+(function () {
+  var box = $("model-presets");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== box){
+      var p = el.getAttribute && el.getAttribute("data-model-preset");
+      if (p && MODEL_PRESETS[p]){
+        $("model-url").value = MODEL_PRESETS[p].url;
+        $("model-name").value = MODEL_PRESETS[p].model;
+        $("model-msg").textContent = p === "custom" ? "请手动填写接口地址和模型名" : "已填入预设，再填 API Key 后保存";
+        $("model-key").focus();
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+var MODEL_DETECT = [];
+$("model-detect").onclick = function () {
+  var btn = this;
+  var base = String($("model-url").value || "").trim();
+  var key = String($("model-key").value || "").trim();
+  if (!base){ $("model-detect-msg").textContent = "先填接口地址"; return; }
+  btn.disabled = true; btn.textContent = "检测中…";
+  $("model-detect-msg").textContent = "正在向服务商查询可用模型…";
+  var path = "/api/models?base_url=" + encodeURIComponent(base) +
+             (key ? ("&api_key=" + encodeURIComponent(key)) : "");
+  api(path, null, 30000).then(function (d) {
+    var det = (d && d.detail) || {};
+    var arr = (det && det.models) || [];
+    if (!d || d.ok === false) throw new Error(det.error || (d && d.error) || "查询失败");
+    if (!arr.length){ throw new Error("服务商没有返回可用模型（可能不支持 /models 接口）"); }
+    MODEL_DETECT = arr;
+    var sel = $("model-detect-select");
+    var cur = String($("model-name").value || "").trim();
+    var h = "", matched = false;
+    for (var i = 0; i < arr.length; i++){
+      var it = arr[i] || {};
+      var id = String(it.id || it.model || it.name || "");
+      if (!id) continue;
+      if (id === cur) matched = true;
+      var extra = it.context_text ? (" · 上下文 " + it.context_text) : "";
+      h += '<option value="' + fwEsc(id) + '">' + fwEsc(id) + fwEsc(extra) + '</option>';
+    }
+    sel.innerHTML = h;
+    if (matched) sel.value = cur;
+    else if (arr.length){ sel.selectedIndex = 0; $("model-name").value = sel.value; }
+    $("model-detect-wrap").style.display = "block";
+    $("model-detect-msg").textContent = "检测到 " + arr.length + " 个可用模型，已自动填入第一个；可下拉切换后点保存。";
+  }).catch(function (e) {
+    $("model-detect-wrap").style.display = "none";
+    $("model-detect-msg").textContent = "检测失败：" + (e && e.message ? e.message : e);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = "检测可用模型";
+  });
+};
+$("model-detect-select").onchange = function () {
+  $("model-name").value = this.value;
+  $("model-msg").textContent = "已选择模型 " + this.value + "，记得点「保存」";
+};
+$("model-save").onclick = function () {
+  var base = String($("model-url").value || "").trim();
+  var model = String($("model-name").value || "").trim();
+  var key = String($("model-key").value || "").trim();
+  if (!base || !model){ $("model-msg").textContent = "接口地址和模型名都要填。"; return; }
+  var body = {base_url: base, model: model};
+  if (key) body.api_key = key;
+  else if (MODEL && !MODEL.key_set){ $("model-msg").textContent = "还没填 API Key。"; return; }
+  var btn = this;
+  btn.disabled = true; btn.textContent = "保存中…";
+  apiPost("/api/model", body, 15000).then(function (d) {
+    if (!d || d.ok === false) throw new Error((d && d.error) || "保存失败");
+    $("model-key").value = "";
+    $("model-msg").textContent = d.note || "已保存；启动或重启框架后生效";
+    toast("模型配置已保存");
+    return loadModel().then(function () {
+      var arr = fwJson(call("frameworksList"));
+      var running = [];
+      if (fwIsArr(arr)){
+        for (var i = 0; i < arr.length; i++){
+          if (arr[i] && arr[i].status === "running") running.push(String(arr[i].id || ""));
+        }
+      }
+      if (!running.length) return null;
+      var names = running.map(function (id) {
+        for (var j = 0; j < arr.length; j++) if (String(arr[j].id || "") === id) return String(arr[j].name || id);
+        return id;
+      }).join("、");
+      askConfirm("模型配置已保存。\n是否现在重启运行中的框架「" + names + "」，让新模型生效？", "重启", "稍后").then(function (ok) {
+        if (!ok) return;
+        var idx = 0;
+        function stopNext(){
+          if (idx < running.length){
+            var rid = running[idx++];
+            setTimeout(function () {
+              try { call("frameworkStop", rid); } catch (e) {}
+              stopNext();
+            }, 250);
+            return;
+          }
+          toast("正在重启框架…");
+          setTimeout(function () {
+            try { call("frameworkStart", running[0]); } catch (e) {}
+            setTimeout(function () { fwLoad(); }, 1500);
+          }, 500);
+        }
+        stopNext();
+      });
+      return null;
+    });
+  }).catch(function (e) {
+    $("model-msg").textContent = "保存失败：" + (e && e.message ? e.message : e);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = "保存";
+  });
+};
+$("model-test").onclick = function () {
+  var btn = this;
+  btn.disabled = true; btn.textContent = "测试中…";
+  $("model-msg").textContent = "正在请求模型服务…";
+  apiPost("/api/model_test", {}, 45000).then(function (d) {
+    if (d && d.ok){
+      $("model-msg").textContent = "连接正常（" + (d.ms || 0) + " ms）" + (d.model ? " · " + d.model : "") +
+        (d.reply ? " · 回复：" + d.reply : "");
+    } else {
+      $("model-msg").textContent = "测试失败：" + ((d && d.error) || "未知错误");
+    }
+  }).catch(function (e) {
+    $("model-msg").textContent = "测试失败：" + (e && e.message ? e.message : e);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = "测试连接";
+  });
+};
+
+/* ---------- 备份 ---------- */
+function loadBackups(){
+  return api("/api/backups", null, 10000).then(function (d) {
+    var snaps = (d && d.snapshots) || [];
+    var last = snaps.length ? snaps[0] : null;
+    var info = "还没有备份。";
+    if (last){
+      var t = "";
+      try {
+        var dt = new Date(Number(last.mtime) * 1000);
+        if (!isNaN(dt.getTime())) t = " · " + dt.toLocaleString();
+      } catch (e) {}
+      info = "最新备份：" + last.name + (t ? "（" + t + "）" : "");
+    }
+    $("backup-info").textContent = info + " · 共 " + snaps.length + " 份";
+    return d;
+  }).catch(function () {
+    $("backup-info").textContent = "读取备份列表失败（服务可能未启动）";
+    return null;
+  });
+}
+$("backup-btn").onclick = function () {
+  var btn = this;
+  btn.disabled = true; btn.textContent = "备份中…";
+  apiPost("/api/backup", {}, 15000).then(function (d) {
+    if (!d || d.ok === false) throw new Error((d && d.error) || "备份失败");
+    toast("已备份：" + (d.name || ""));
+    return loadBackups();
+  }).catch(function (e) {
+    toast("备份失败：" + (e && e.message ? e.message : e));
+  }).then(function () {
+    btn.disabled = false; btn.textContent = "立即备份";
+  });
+};
+$("restore-btn").onclick = function () {
+  askConfirm("从最新备份恢复配置？\n当前配置会先自动备份一份。", "恢复").then(function (ok) {
+    if (!ok) return;
+    api("/api/backups", null, 10000).then(function (d) {
+      var snaps = (d && d.snapshots) || [];
+      if (!snaps.length){ toast("还没有可恢复的备份"); return null; }
+      return apiPost("/api/restore", {name: snaps[0].name}, 15000).then(function (r) {
+        if (!r || r.ok === false) throw new Error((r && r.error) || "恢复失败");
+        toast("已恢复：" + snaps[0].name);
+        return loadModel().then(loadBackups);
+      });
+    }).catch(function (e) {
+      toast("恢复失败：" + (e && e.message ? e.message : e));
+    });
+  });
+};
+
+/* ---------- 日志 ---------- */
+var LOG_SELECTED = "host";
+function logPopulateSelect(){
+  var sel = $("log-select");
+  if (!sel) return;
+  var h = '<option value="host">宿主日志</option><option value="proto">协议端（QQ / NapCat）日志</option>';
+  if (FW_LIST){
+    for (var i = 0; i < FW_LIST.length; i++){
+      var it = FW_LIST[i] || {};
+      if (!it.id) continue;
+      h += '<option value="fw:' + fwEsc(it.id) + '">' + fwEsc(it.name || it.id) + ' 日志</option>';
+    }
+  }
+  sel.innerHTML = h;
+  var exists = false;
+  for (var j = 0; j < sel.options.length; j++){
+    if (sel.options[j].value === LOG_SELECTED){ exists = true; break; }
+  }
+  if (!exists){ LOG_SELECTED = "host"; }
+  sel.value = LOG_SELECTED;
+}
+function loadLog(){
+  var sel = $("log-select");
+  if (sel) LOG_SELECTED = sel.value || "host";
+  var txt = "";
+  if (LOG_SELECTED === "proto"){
+    $("log-hint").textContent = "协议端（QQ / NapCat）最近的输出";
+    $("log-box").textContent = "读取中…";
+    api("/api/napcat_log?lines=200", null, 8000).then(function (d) {
+      var lines = (d && d.lines) ? String(d.lines) : "";
+      $("log-box").textContent = lines.trim() ? lines : "（暂无协议端日志）";
+      $("log-box").scrollTop = $("log-box").scrollHeight;
+    }).catch(function () {
+      $("log-box").textContent = "（读不到协议端日志）";
+    });
+    return;
+  }
+  if (LOG_SELECTED === "host"){
+    txt = call("hostLog", 200);
+    $("log-hint").textContent = "宿主（webui）最近的输出";
+  } else {
+    var id = LOG_SELECTED.slice(3);
+    txt = call("frameworkLog", id, 200);
+    $("log-hint").textContent = "框架 " + id + " 的运行日志（logs/run.log）";
+  }
+  $("log-box").textContent = (txt && String(txt).trim()) ? String(txt) : "（暂无日志）";
+  $("log-box").scrollTop = $("log-box").scrollHeight;
+}
+$("log-refresh").onclick = function () { logPopulateSelect(); loadLog(); };
+$("log-select").onchange = function () { LOG_SELECTED = this.value; loadLog(); };
+$("log-copy").onclick = function () {
+  var t = $("log-box").textContent || "";
+  try {
+    if (B && B.copyText){ B.copyText(t); toast("已复制"); return; }
+  } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function () { toast("已复制"); }, function () { toast("复制失败"); });
+  } else toast("复制失败");
+};
+
+/* ---------- 关于 ---------- */
+function loadAbout(){
+  var v = call("appVersion");
+  if (v == null || String(v).trim() === ""){
+    api("/api/version", null, 6000).then(function (d) {
+      $("about-ver").textContent = (d && (d.app || d.local)) || "—";
+    }).catch(function () { $("about-ver").textContent = "—"; });
+  } else {
+    $("about-ver").textContent = String(v).trim();
+  }
+  var d = fwJson(call("deviceProfile"));
+  if (d && typeof d === "object"){
+    var parts = [];
+    if (d.soc) parts.push(String(d.soc));
+    if (Number(d.cores) > 0) parts.push(d.cores + " 核");
+    if (Number(d.ramTotalGB) > 0) parts.push(d.ramTotalGB + " GB 内存");
+    if (d.android) parts.push("Android " + d.android);
+    if (d.tier) parts.push("档位 " + d.tier);
+    $("about-dev").textContent = parts.join(" · ") || "—";
+  } else {
+    $("about-dev").textContent = "—";
+  }
+}
+function settingsEnter(){
+  loadModel();
+  loadBackups();
+  logPopulateSelect();
+  loadLog();
+  loadAbout();
+  refreshKeepAlive();
+}
+
+/* ---------- 主题与图标 ---------- */
+var THEMES = [
+  {key:"blue", name:"晴空", file:"themes/blue.jpg", chars:["○","•","∘"]},
+  {key:"pink", name:"桃桃", file:"themes/pink.jpg", chars:["❀","✿","·"]},
+  {key:"snow", name:"雪白", file:"themes/snow.jpg", chars:["❄","✦","·"]},
+  {key:"gold", name:"暖阳", file:"themes/gold.jpg", chars:["✦","✧","★"]}
+];
+var currentTheme = 2;
+function buildAmbient(t){
+  var box = $("ambient");
+  if (!box) return;
+  box.innerHTML = "";
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  } catch (e) {}
+  for (var i = 0; i < 9; i++){
+    var sp = document.createElement("i");
+    sp.textContent = t.chars[i % t.chars.length];
+    sp.style.left = (5 + (i * 11) % 90) + "%";
+    sp.style.fontSize = (11 + (i * 7) % 14) + "px";
+    if (t.key === "gold"){
+      sp.style.top = (8 + (i * 13) % 78) + "%";
+      sp.style.animationDuration = (2.4 + (i % 4) * 0.7) + "s";
+      sp.style.animationDelay = (-(i % 5) * 0.5) + "s";
+    } else if (t.key === "snow"){
+      sp.style.animationDuration = (8 + (i % 5) * 2.2) + "s";
+      sp.style.animationDelay = (-(i % 7) * 1.3) + "s";
+    } else {
+      sp.style.animationDuration = (9 + (i % 5) * 2.5) + "s";
+      sp.style.animationDelay = (-(i % 6) * 1.4) + "s";
+    }
+    box.appendChild(sp);
+  }
+}
+function applyTheme(idx, silent){
+  if (idx < 0 || idx >= THEMES.length) idx = 2;
+  currentTheme = idx;
+  var t = THEMES[idx];
+  document.body.className = "theme-" + t.key;
+  try { localStorage.setItem("ciallo.theme", String(idx)); } catch (e) {}
+  var av = $("theme-avatar"); if (av) av.src = t.file;
+  var badge = $("theme-badge"); if (badge) badge.textContent = t.name;
+  var grid = $("theme-grid");
+  if (grid){
+    var cards = grid.querySelectorAll(".theme-card");
+    for (var i = 0; i < cards.length; i++){
+      cards[i].classList.toggle("on", parseInt(cards[i].getAttribute("data-theme"), 10) === idx);
+    }
+  }
+  buildAmbient(t);
+  if (!silent){
+    var ok = false;
+    try { if (fwHasBridge("setAppIcon")) ok = (B.setAppIcon(idx) === "ok"); } catch (e) {}
+    toast("已切换主题：" + t.name + (ok ? " · 桌面图标同步切换" : ""), 2200);
+  }
+}
+function buildThemeGrid(){
+  var grid = $("theme-grid");
+  if (!grid || grid.children.length) return;
+  for (var i = 0; i < THEMES.length; i++){
+    (function (i){
+      var t = THEMES[i];
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "theme-card";
+      d.setAttribute("data-theme", String(i));
+      d.innerHTML = '<span class="pick">✓</span><img src="' + t.file + '" alt="' +
+                    fwEsc(t.name) + '"><span>' + fwEsc(t.name) + '</span>';
+      d.onclick = function () { applyTheme(i, false); };
+      grid.appendChild(d);
+    })(i);
+  }
+}
+function initTheme(){
+  buildThemeGrid();
+  var saved = 2;
+  try {
+    var v = parseInt(localStorage.getItem("ciallo.theme"), 10);
+    if (!isNaN(v) && v >= 0 && v < THEMES.length) saved = v;
+  } catch (e) {}
+  applyTheme(saved, true);
+}
+
+/* ---------- 全局周期任务 ---------- */
+setInterval(function () {
+  if (document.hidden) return;
+  if (view === "fw"){
+    // 框架状态每 8 秒刷新一次（配置表单打开时不重绘）
+    fwLoad();
+    if (!fwAnyCfgOpen()) fwPaint();
+  }
+}, 8000);
+
+/* ---------- 启动 ---------- */
+(function init(){
+  initTheme();
+  showTab("fw");
+  refreshQQ();
+  refreshKeepAlive();
+  fwLoad();
+  provStart();
+  loadModel();
+  setInterval(function () {
+    if (document.hidden) return;
+    if (view === "fw") refreshKeepAlive();
+  }, 8000);
+  try {
+    if (window.Android && typeof Android.startServices === "function") {
+      // 服务由 MainActivity 自动拉起，这里不做额外操作
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

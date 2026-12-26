@@ -1,0 +1,40 @@
+{
+  "id": "koishi",
+  "name": "Koishi（稳定性改造版）",
+  "version": "4.18.11",
+  "kind": "node",
+
+  "install": {
+    "steps": [
+      { "run": "sh /opt/koishi/install-node.sh", "timeout": 1800 },
+      { "run": "sh /opt/koishi/verify-install.sh", "timeout": 600 }
+    ]
+  },
+
+  "run": {
+    "workdir": "/opt/koishi",
+    "cmd": "/opt/node24/bin/node --max-old-space-size=192 /opt/koishi/index.js",
+    "env": { "KOISHI_PORT": "${PORT}" }
+  },
+
+  "ports": [
+    { "name": "webui", "default": 6186, "probe": "/" }
+  ],
+
+  "health": {
+    "type": "http",
+    "port": "webui",
+    "path": "/",
+    "expect": 200,
+    "interval": 10,
+    "timeout": 3
+  },
+
+  "requires": {
+    "rootfs": "ubuntu-22.04",
+    "memory_mb": 384,
+    "disk_mb": 380
+  },
+
+  "tools": ["grab_image", "send_qq", "device_status"]
+}

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ciallo 引导</title>
+<style>
+:root{
+  --bg:#f6f8ff; --card:#ffffff; --line:#e2e8f6; --line-soft:#edf1fa; --txt:#273044; --dim:#7c859d;
+  --green:#7b8cff; --cyan:#7b8cff; --warn:#d9971f; --bad:#e95768; --accent-soft:#e5eaff; --accent2:#ffcf8a;
+  --shadow:0 8px 26px rgba(108,128,186,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;scroll-behavior:auto}
+body{background:
+    radial-gradient(340px 240px at 8% -4%, var(--accent-soft) 0%, transparent 72%),
+    radial-gradient(300px 220px at 100% 10%, #fff4ec 0%, transparent 70%),
+    var(--bg);
+  color:var(--txt);font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px 18px}
+header{padding:10px 0 2px;display:flex;align-items:center;gap:10px}
+header .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fff;
+  box-shadow:0 3px 12px var(--accent-soft);background:#fff;flex:none}
+h1{font-size:22px;margin:0;font-weight:760;letter-spacing:.3px}
+h1 small{font-size:11px;color:var(--dim);font-weight:400;margin-left:8px}
+.sub{color:var(--dim);font-size:13px;margin-top:2px}
+.onebar{height:7px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:16px 0 8px}
+.onebar i{display:block;height:100%;width:100%;border-radius:99px;transform:scaleX(0);
+  transform-origin:left;background:linear-gradient(90deg,var(--green),var(--accent2))}
+.stepnum{color:var(--dim);font-size:12px;margin:6px 0 10px}
+main{flex:1;overflow-y:auto;padding-bottom:20px;overscroll-behavior:contain}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+  contain:layout paint;box-shadow:var(--shadow)}
+.card.hide{display:none}
+h2{font-size:17px;margin:0 0 4px}
+.why{color:var(--dim);font-size:12.5px;margin:0 0 12px;line-height:1.65}
+label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
+input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);
+  background:#fff;color:var(--txt);font-size:15px}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+button{width:100%;border-radius:12px;padding:13px;font-size:15px;font-weight:600;
+  background:#fff;color:var(--txt);border:1px solid var(--line);margin-top:10px;
+  transition:transform 180ms cubic-bezier(.2,0,0,1),box-shadow 180ms ease}
+button.green{background:linear-gradient(135deg,var(--green),#6476f4);color:#fff;border-color:transparent;
+  box-shadow:0 4px 14px var(--accent-soft)}
+button.ghost{background:transparent}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.chk{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.chk:last-child{border-bottom:0}
+.chk .d{width:9px;height:9px;border-radius:50%;background:#c3cbe0;flex:none}
+.chk .d.ok{background:var(--green)} .chk .d.wait{background:var(--warn)} .chk .d.bad{background:var(--bad)}
+.chk .k{flex:1;font-size:14px}
+.chk .v{font-size:12px;color:var(--dim);text-align:right}
+.progress{height:8px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:14px 0 8px}
+.progress i{display:block;height:100%;width:100%;border-radius:99px;transform:scaleX(0);
+  transform-origin:left;background:linear-gradient(90deg,var(--green),var(--accent2))}
+.pstate{font-size:12.5px;color:var(--dim);min-height:20px}
+.prepbar{height:6px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:12px 0 6px}
+.prepbar i{display:block;height:100%;width:100%;border-radius:99px;transform:scaleX(0);
+  transform-origin:left;background:linear-gradient(90deg,var(--green),var(--accent2))}
+.hint{color:var(--dim);font-size:12px;margin-top:10px;line-height:1.6}
+.tip{border:1px solid #fff0cf;background:#fff8e8;border-radius:12px;padding:10px 12px;margin-top:12px;
+  color:var(--dim);font-size:12.5px}
+.tip b{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(8px);
+  background:#fff;border:1px solid var(--line);color:var(--txt);padding:9px 16px;border-radius:999px;
+  font-size:13px;opacity:0;pointer-events:none;z-index:99;box-shadow:var(--shadow);transition:opacity .18s,transform .18s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.motion-slide{transition:transform 320ms cubic-bezier(.22,1,.36,1),opacity 320ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <img class="avatar" src="themes/snow.jpg" alt="">
+  <div>
+    <h1>Ciallo <small>六步就绪</small></h1>
+    <div class="sub" id="sub">内置框架与 NapCat 随包提供；Linux QQ 安装包需自行导入</div>
+  </div>
+</header>
+
+<div class="onebar" id="onebar"><i id="bar"></i></div>
+<div class="stepnum" id="stepnum">第 1 / 6 步</div>
+
+<main>
+  <!-- 第 1 步：打开 App -->
+  <div class="card" id="s0">
+    <h2>打开 App，开始准备</h2>
+    <p class="why">安装并打开 Ciallo 后，首次启动会在后台准备运行环境和 4 个内置框架，约 1~2 分钟；你不需要做任何操作。</p>
+    <div class="hint">接下来按顺序完成：自动准备 → 导入 Linux QQ → 扫码登录 → 填模型 Key → 完成。所有配置都可以在控制台里改。</div>
+    <div class="tip"><b>版本说明：</b>本版为全内置：NapCat、运行环境和 4 个框架都在 APK 里，不需要另外下载；其他框架仍可到「框架」页导入框架包。</div>
+    <button class="green" data-next="1">下一步：自动准备 →</button>
+  </div>
+
+  <!-- 第 2 步：自动准备环境与内置框架 -->
+  <div class="card hide" id="s1">
+    <h2>自动准备内置框架</h2>
+    <p class="why">正在自动准备运行环境和内置框架，约 1~2 分钟，可先做别的；不需要下载，也不需要点「导入」。首次装会自动创建运行环境（约 1~2 分钟，无需操作）。</p>
+    <div class="progress"><i id="apbar"></i></div>
+    <div class="pstate" id="autostate">正在初始化…（可先继续，准备会在后台继续）</div>
+    <div class="pstate" id="container-state" style="margin-top:6px"></div>
+    <div class="hint" id="dev-line"></div>
+    <div class="hint">准备完成后，「框架」页会显示 4 个框架；点「启动」即可（一次只运行一个接入 QQ 的框架）。</div>
+
+    <div class="hint" style="margin-top:16px;color:var(--txt)">权限（自动申请）</div>
+    <p class="why" style="margin-top:4px">只需要两步：关闭电池优化（防止被系统杀掉）、在系统里允许自启动。系统里「自启动 / 省电无限制 / 最近任务锁定」这些开关系统不允许 App 自动点，需要你手动允许。</p>
+    <div id="permlist"></div>
+    <button id="reperm" style="margin-top:12px">重新申请电池白名单</button>
+    <button id="auto" style="margin-top:10px">打开自启动设置</button>
+    <button id="net" style="margin-top:10px">打开后台流量设置</button>
+
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button data-prev="0" style="flex:1;margin-top:0">← 上一步</button>
+      <button class="green" data-next="2" style="flex:1;margin-top:0;margin-left:0">下一步：导入 QQ →</button>
+    </div>
+  </div>
+
+  <!-- 第 3 步：导入 Linux QQ -->
+  <div class="card hide" id="s2">
+    <h2>导入 Linux QQ 安装包</h2>
+    <p class="why">版权原因 App 不内置 QQ，需要你提供 Linux arm64 版 .deb。获取方式：打开 QQ 官网 → 下载 → Linux QQ → 选择 arm64 / .deb；App 内入口就在本页下方「选择 .deb 文件」。</p>
+
+    <label>机器人 QQ 号</label>
+    <input id="qq" inputmode="numeric" placeholder="例如 10001" autocomplete="off">
+
+    <label>QQ 安装包（Linux 版 arm64 .deb）</label>
+    <div id="pkgrow" style="display:flex;gap:10px;align-items:center">
+      <button id="pickdeb" style="flex:1;margin-top:0">选择 .deb 文件</button>
+      <span id="pkgstate" style="font-size:12.5px;color:var(--dim)">未选择</span>
+    </div>
+    <div class="prepbar" id="prepbar"><i id="pbar"></i></div>
+    <div class="pstate" id="pstate">等待开始</div>
+
+    <button class="green" id="go">开始准备运行环境</button>
+    <div class="hint">点「开始准备」后会安装 QQ 与 NapCat，可能需要几分钟；单机版同样需要这一步。</div>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button data-prev="1" style="flex:1;margin-top:0">← 上一步</button>
+      <button class="green" data-next="3" style="flex:1;margin-top:0;margin-left:0">下一步：扫码 →</button>
+    </div>
+  </div>
+
+  <!-- 第 4 步：扫码 -->
+  <div class="card hide" id="s3">
+    <h2>扫码登录 QQ</h2>
+    <p class="why">进入控制台，在首页「QQ 登录」卡片点「扫码登录」，用手机 QQ 扫码。协议端启动后二维码会自动显示在这个卡片里。</p>
+    <div class="hint">登录成功后，首页会显示「在线」。这是整个应用唯一的扫码入口。</div>
+    <button class="green" id="open3">打开控制台扫码</button>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button data-prev="2" style="flex:1;margin-top:0">← 上一步</button>
+      <button class="green" data-next="4" style="flex:1;margin-top:0;margin-left:0">下一步：填模型 →</button>
+    </div>
+  </div>
+
+  <!-- 第 5 步：模型 -->
+  <div class="card hide" id="s4">
+    <h2>配置模型 Key</h2>
+    <p class="why">进入控制台 → 底部「设置」→ 「主题与图标」下面的「模型接入」：先选 DeepSeek / 硅基流动 / OpenAI 预设填好地址和模型，再填你的 API Key，点保存。首页如果还没配也会出现黄色提示。</p>
+    <div class="hint">这里只需要配置一次，启动 AstrBot 等框架时会自动使用；填好后点「测试连接」确认。</div>
+    <button class="green" id="open4">打开控制台填 Key</button>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button data-prev="3" style="flex:1;margin-top:0">← 上一步</button>
+      <button class="green" data-next="5" style="flex:1;margin-top:0;margin-left:0">下一步：完成 →</button>
+    </div>
+  </div>
+
+  <!-- 第 6 步：完成 -->
+  <div class="card hide" id="s5">
+    <h2>完成</h2>
+    <p class="why">现在可以到「框架」页启动一个框架（推荐 AstrBot），然后用另一个 QQ 号私聊或群里 @ 它。一次只运行一个接入 QQ 的框架。</p>
+    <div id="finallist"></div>
+    <button class="green" id="open" style="margin-top:14px">进入控制台</button>
+    <button data-prev="4">← 上一步</button>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const B = (typeof Android !== "undefined") ? Android : null;
+const TOTAL = 6;
+let step = 0;
+
+function $(id){ return document.getElementById(id); }
+function call(n, a1, a2){
+  if (!B || typeof B[n] !== "function") return null;
+  try{
+    if (typeof a2 !== "undefined") return B[n](a1, a2);
+    if (typeof a1 !== "undefined") return B[n](a1);
+    return B[n]();
+  }catch(e){ return null; }
+}
+function toast(m, ms){
+  const el = $("toast");
+  el.textContent = String(m == null ? "" : m);
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove("on"); }, ms || 1800);
+}
+function row(k, v, st){
+  return '<div class="chk"><span class="d ' + (st||"") + '"></span><span class="k">' + k +
+         '</span><span class="v">' + (v||"—") + '</span></div>';
+}
+function json(s){
+  if (s && typeof s === "object") return s;
+  try{ return JSON.parse(s || "null"); }catch(e){ return null; }
+}
+
+/* ---------- 统一进度：步骤占比 + 步内进度 ---------- */
+const STEP_BASE = [0, 16, 32, 56, 72, 88];
+const STEP_SPAN = [16, 16, 24, 16, 16, 12];
+
+const PROGRESS = [
+  ["未开始", 0], ["检查容器", 8], ["创建容器", 15], ["容器就绪", 32],
+  ["安装 QQ", 40], ["QQ 就绪", 68], ["安装 NapCat", 78],
+  ["NapCat 就绪", 90], ["启动协议端", 94], ["协议端已启动", 100]
+];
+function progressOf(st){
+  st = String(st || "");
+  let p = 0;
+  for (const kv of PROGRESS){ if (st.indexOf(kv[0]) >= 0) p = Math.max(p, kv[1]); }
+  return p;
+}
+
+let _shown = 0, _target = 0, _raf = null;
+function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+function setProgress(pct){
+  _target = Math.max(0, Math.min(100, pct));
+  if (_raf) return;
+  const from = _shown, to = _target;
+  const t0 = performance.now(), dur = 650;
+  _raf = requestAnimationFrame(function step_(now){
+    const k = Math.min(1, (now - t0) / dur);
+    _shown = from + (to - from) * easeOutCubic(k);
+    const el = $("bar");
+    if (el) el.style.transform = "scaleX(" + (_shown / 100).toFixed(4) + ")";
+    if (k < 1 && Math.abs(_target - _shown) > 0.3){
+      _raf = requestAnimationFrame(step_);
+    } else {
+      _raf = null;
+      if (Math.abs(_target - _shown) > 0.3) setProgress(_target);
+    }
+  });
+}
+
+let _pShown = 0, _pTarget = 0, _pRaf = null;
+function setPrepProgress(pct){
+  _pTarget = Math.max(0, Math.min(100, pct));
+  if (_pRaf) return;
+  const from = _pShown, to = _pTarget;
+  const t0 = performance.now(), dur = 520;
+  _pRaf = requestAnimationFrame(function tick(now){
+    const k = Math.min(1, (now - t0) / dur);
+    _pShown = from + (to - from) * easeOutCubic(k);
+    const el = $("pbar");
+    if (el) el.style.transform = "scaleX(" + (_pShown / 100).toFixed(4) + ")";
+    if (k < 1 && Math.abs(_pTarget - _pShown) > 0.3){
+      _pRaf = requestAnimationFrame(tick);
+    } else {
+      _pRaf = null;
+      if (Math.abs(_pTarget - _pShown) > 0.3) setPrepProgress(_pTarget);
+    }
+  });
+}
+
+let autoPct = 0;
+function setAutoProgress(pct){
+  autoPct = Math.max(0, Math.min(100, pct));
+  const el = $("apbar");
+  if (el) el.style.transform = "scaleX(" + (autoPct / 100).toFixed(4) + ")";
+  setProgress(overallProgress(1, ""));
+}
+
+function overallProgress(stepNo, stageText){
+  const base = STEP_BASE[stepNo] || 0;
+  const span = STEP_SPAN[stepNo] || 0;
+  if (stepNo === 1) return base + span * (autoPct / 100);
+  if (stepNo === 2) return base + span * (progressOf(stageText) / 100);
+  if (stepNo === 5) return 100;
+  return base;
+}
+
+/* ---------- 自动准备内置框架 ---------- */
+function provName(id){
+  const key = String(id || "");
+  const known = {astrbot:"AstrBot", koishi:"Koishi", nonebot2:"NoneBot2"};
+  if (!key) return "…";
+  return known[key.toLowerCase()] || key;
+}
+function provElapsed(ms){
+  const sec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  if (sec < 60) return sec + " 秒";
+  return Math.floor(sec / 60) + " 分 " + (sec % 60) + " 秒";
+}
+function provPhase(ph){
+  ph = String(ph || "");
+  if (!ph) return "准备中…";
+  if (/deps|依赖/i.test(ph)) return "安装依赖…";
+  if (/extract|unzip|解压/i.test(ph)) return "解压…";
+  if (/download|下载/i.test(ph)) return "下载…";
+  return ph + "…";
+}
+let containerTried = false, containerStart = 0;
+let containerTimer = null, containerReady = false;
+function hasBridge(n){ return !!(B && typeof B[n] === "function"); }
+function containerParse(raw){
+  if (raw == null) return {ready:null, text:""};
+  const s = String(raw).trim();
+  let j = null;
+  try{ j = JSON.parse(s); }catch(e){}
+  if (j && typeof j === "object"){
+    const st = String(j.status || j.state || "").toLowerCase();
+    if (j.ready === true || j.created === true || j.exists === true ||
+        /^(ready|created|running|ok)$/.test(st)){
+      return {ready:true, text:""};
+    }
+    if (j.ready === false || j.created === false || j.exists === false ||
+        /not|missing|none|uncreated|未创建|不存在/.test(st)){
+      return {ready:false, text:""};
+    }
+    return {ready:null, text:String(j.message || j.text || s)};
+  }
+  if (/已就绪|就绪|ready|created|running/i.test(s)) return {ready:true, text:""};
+  if (/未创建|not.?created|missing|none|不存在|未初始化|uncreated/i.test(s)){
+    return {ready:false, text:""};
+  }
+  return {ready:null, text:s};
+}
+function containerStop(){
+  if (containerTimer){ clearInterval(containerTimer); containerTimer = null; }
+}
+function refreshContainer(){
+  const st = $("container-state");
+  if (!st) return;
+  if (!hasBridge("containerInfo")){
+    st.textContent = "";
+    containerStop();
+    return;
+  }
+  const info = containerParse(call("containerInfo"));
+  if (info.ready === true){
+    containerReady = true;
+    st.style.color = "var(--green)";
+    st.textContent = "运行环境已就绪，可继续下一步";
+    containerStop();
+    return;
+  }
+  if (info.ready === false){
+    if (!containerTried && hasBridge("containerCreate")){
+      containerTried = true;
+      containerStart = Date.now();
+      try{ call("containerCreate"); }catch(e){}
+    }
+    if (!containerTried){
+      st.textContent = "";
+      containerStop();
+      return;
+    }
+    if (!containerStart) containerStart = Date.now();
+    const sec = Math.max(0, Math.round((Date.now() - containerStart) / 1000));
+    st.style.color = "var(--dim)";
+    st.textContent = "容器创建中…已用 " + sec + "s";
+    return;
+  }
+  st.style.color = "var(--dim)";
+  if (info.text) st.textContent = "运行环境：" + info.text;
+}
+function containerStartPoll(){
+  if (!hasBridge("containerInfo")) return;
+  refreshContainer();
+  if (containerReady) return;
+  if (!containerTimer){
+    containerTimer = setInterval(function(){
+      if (step !== 1 && !containerTried){ containerStop(); return; }
+      refreshContainer();
+    }, 2000);
+  }
+}
+
+
+function refreshDevice(){
+  const el = $("dev-line");
+  if (!el) return;
+  if (!hasBridge("deviceProfile")){
+    el.style.display = "none";
+    return;
+  }
+  const d = json(call("deviceProfile"));
+  if (!d || typeof d !== "object"){
+    el.style.display = "none";
+    return;
+  }
+  const cores = Number(d.cores) || 0;
+  const ram = Number(d.ramTotalMB) > 0 ? Math.round(Number(d.ramTotalMB) / 1024) : 0;
+  const max = Number(d.maxFrameworks) || 0;
+  const soc = String(d.soc || d.socVendor || "未知");
+  el.style.display = "block";
+  el.textContent = "本机：" + soc +
+    (cores ? " / " + cores + "核" : "") +
+    (ram ? " / " + ram + "GB" : "") +
+    (max ? " → 推荐最多 " + max + " 个框架" : "");
+}
+
+function refreshAuto(){
+  const st = $("autostate");
+  let d = json(call("frameworkProvisionState"));
+  if (!d || typeof d !== "object"){
+    if (st) st.textContent = "正在后台准备运行环境与内置框架（约 1~2 分钟，可先继续下一步）";
+    setAutoProgress(Math.max(autoPct, 10));
+    return;
+  }
+  const done = Array.isArray(d.done) ? d.done.length : 0;
+  const total = Number(d.total) || 4;
+  if (d.error && !d.busy){
+    if (st) st.textContent = "内置框架准备失败：" + d.error + "；可先继续，稍后到控制台查看";
+    setAutoProgress(Math.max(autoPct, 8));
+    return;
+  }
+  if (d.busy){
+    const s = "正在自动准备内置框架：" + provName(d.current) + "（" + provPhase(d.phase) +
+      (Number(d.elapsedMs) > 0 ? " " + provElapsed(d.elapsedMs) : "") +
+      "）" + done + "/" + total;
+    if (st) st.textContent = s;
+    setAutoProgress(Math.max(6, done / total * 100));
+    return;
+  }
+  if (done >= total){
+    if (st) st.textContent = "内置框架准备完成：" + done + "/" + total + "；控制 → 扩展 会显示 " + done + " 个框架";
+    setAutoProgress(100);
+    return;
+  }
+  if (st) st.textContent = "正在初始化…（可先继续下一步，准备会在后台继续）";
+  setAutoProgress(Math.max(autoPct, 12));
+}
+
+/* ---------- 状态查询 ---------- */
+function refreshPkg(){
+  const has = call("extHasPayload") === true;
+  $("pkgstate").textContent = has ? "已就绪" : "未选择";
+  $("pkgstate").style.color = has ? "var(--green)" : "var(--dim)";
+}
+function refreshPerm(){
+  const batt = call("batteryOk") === true;
+  const svc = call("serviceRunning") === true;
+  const bg = json(call("backgroundStatus")) || {};
+  const netOk = !bg.restricted;
+  $("permlist").innerHTML =
+    row("电池优化", batt ? "已放行" : "未放行", batt ? "ok" : "wait") +
+    row("后台流量", netOk ? "可用" : "被流量节省限制", netOk ? "ok" : "bad") +
+    row("前台服务", svc ? "运行中" : "未启动", svc ? "ok" : "wait");
+}
+function refreshFinal(){
+  const rt = call("runtimeReady") === true;
+  const ctn = call("containerReady") === true;
+  const svc = call("serviceRunning") === true;
+  $("finallist").innerHTML =
+    row("运行时", rt ? "就绪" : "未就绪", rt ? "ok" : "bad") +
+    row("容器", ctn ? "就绪" : "未就绪", ctn ? "ok" : "bad") +
+    row("服务", svc ? "运行中" : "未启动", svc ? "ok" : "wait");
+}
+
+/* ---------- 步骤 ---------- */
+function motionReduced(){
+  return !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function animateSlide(el, dir){
+  if (!el) return;
+  if (motionReduced()){
+    el.classList.remove("motion-slide");
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.opacity = "";
+    return;
+  }
+  el.classList.remove("motion-slide");
+  el.style.transition = "none";
+  el.style.transform = "translateX(" + (dir >= 0 ? 12 : -12) + "px)";
+  el.style.opacity = "0.7";
+  void el.offsetWidth;
+  var started = false, doneTimer = null;
+  var done = function(e){
+    if (e && e.target !== el) return;
+    if (doneTimer){ clearTimeout(doneTimer); doneTimer = null; }
+    el.classList.remove("motion-slide");
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.opacity = "";
+    el.removeEventListener("transitionend", done);
+  };
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      if (started) return;
+      started = true;
+      el.style.transition = "";
+      el.classList.add("motion-slide");
+      el.style.transform = "translateX(0)";
+      el.style.opacity = "1";
+      el.addEventListener("transitionend", done);
+      doneTimer = setTimeout(done, 380);
+    });
+  });
+}
+function show(n){
+  var prev = step;
+  step = Math.max(0, Math.min(TOTAL - 1, n));
+  for (let i = 0; i < TOTAL; i++){
+    const c = $("s" + i);
+    if (c) c.classList.toggle("hide", i !== step);
+  }
+  $("stepnum").textContent = "第 " + (step + 1) + " / " + TOTAL + " 步";
+  try { localStorage.setItem("wz6", String(step)); } catch(e){}
+  call("navStep", step, TOTAL);
+  setProgress(overallProgress(step, $("pstate") ? $("pstate").textContent : ""));
+  if (step === 1) { refreshAuto(); refreshPerm(); autoAsk(); containerStartPoll(); refreshDevice(); }
+  else containerStop();
+  if (step === 2) { refreshPkg(); }
+  if (step === 5) refreshFinal();
+  if (prev !== step) animateSlide($("s" + step), step > prev ? 1 : -1);
+}
+
+/* 通用下一步 / 上一步 */
+document.querySelectorAll("[data-next]").forEach(function(b){
+  b.onclick = function(){ show(parseInt(this.getAttribute("data-next"), 10) || 0); };
+});
+document.querySelectorAll("[data-prev]").forEach(function(b){
+  b.onclick = function(){ show(parseInt(this.getAttribute("data-prev"), 10) || 0); };
+});
+
+/* ---------- 第 3 步：导入 QQ / 准备 ---------- */
+$("pickdeb").onclick = function(){ call("extPick"); toast("选一个 Linux QQ 的 .deb 文件"); setTimeout(refreshPkg, 1500); };
+
+let watchTimer = null;
+$("go").onclick = function(){
+  const qq = ($("qq").value || "").trim();
+  if (qq && !/^\d{5,12}$/.test(qq)) { toast("QQ 号格式不对"); return; }
+  if (qq) { const m = call("saveConfig", qq, ""); if (m) toast(m); }
+  if (call("extHasPayload") !== true) { toast("先选 QQ 安装包（.deb）"); return; }
+
+  setPrepProgress(0);
+  toast("已开始准备，后台执行中");
+  call("prepareAll");
+  if (watchTimer) clearInterval(watchTimer);
+  watchTimer = setInterval(function(){
+    let st = "";
+    try { st = call("prepareState") || ""; } catch(e){ st = ""; }
+    if (!st) st = "准备中";
+    $("pstate").textContent = st;
+    setPrepProgress(progressOf(st));
+    setProgress(overallProgress(2, st));
+    if (st.indexOf("可以") >= 0 || st.indexOf("失败") >= 0 ||
+        st.indexOf("没装上") >= 0 || st.indexOf("超时") >= 0){
+      clearInterval(watchTimer);
+      watchTimer = null;
+      refreshPkg();
+    }
+  }, 1200);
+};
+
+/* ---------- 第 2 步：权限自动申请 ---------- */
+let asked = false;
+function autoAsk(){
+  if (asked) return;
+  asked = true;
+  const batt = call("batteryOk") === true;
+  if (!batt) { call("requestBattery"); }
+  setTimeout(refreshPerm, 1500);
+}
+$("reperm").onclick = function(){
+  if (call("batteryOk") !== true) call("requestBattery");
+  toast("请允许电池优化白名单");
+  setTimeout(refreshPerm, 1500);
+};
+if ($("auto")) $("auto").onclick = function(){
+  if (call("openAutoStart")) call("openAutoStart");
+  toast("请在系统里允许本应用自启动");
+};
+if ($("net")) $("net").onclick = function(){
+  if (call("openBackgroundDataSettings")) call("openBackgroundDataSettings");
+  toast("请允许 Ciallo 后台使用流量（或关闭系统流量节省）");
+};
+
+/* ---------- 第 4/5/6 步：打开控制台 ---------- */
+$("open3").onclick = function(){ call("openConsole"); };
+$("open4").onclick = function(){ call("openConsole"); };
+$("open").onclick = function(){ call("openConsole"); };
+
+/* ---------- 启动 ---------- */
+(function boot(){
+  let cfg = {};
+  try { cfg = JSON.parse(call("getConfig") || "{}") || {}; } catch(e){}
+  if ($("qq") && cfg.qq) $("qq").value = cfg.qq;
+  let saved = 0;
+  try { saved = parseInt(localStorage.getItem("wz6") || "0", 10) || 0; } catch(e){}
+  show(saved >= 0 && saved < TOTAL ? saved : 0);
+  refreshPkg();
+  containerStartPoll();
+  refreshDevice();
+  setInterval(function(){
+    if (step === 1){ refreshAuto(); refreshPerm(); }
+    if (step === 5) refreshFinal();
+  }, 3000);
+})();
+</script>
+</body>
+</html>

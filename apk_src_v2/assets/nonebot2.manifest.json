@@ -1,0 +1,43 @@
+{
+  "id": "nonebot2",
+  "name": "NoneBot2",
+  "version": "2.5.0",
+  "kind": "python",
+  "install": {
+    "steps": [
+      {
+        "run": "command -v uv >/dev/null 2>&1 || python3 -m pip install --break-system-packages -q --no-index --find-links /opt/nonebot2/wheels uv; if command -v uv >/dev/null 2>&1; then uv pip install --no-index --find-links /opt/nonebot2/wheels -r /opt/nonebot2/requirements-min.txt --system --break-system-packages || uv pip install --find-links /opt/nonebot2/wheels -r /opt/nonebot2/requirements-min.txt --system --break-system-packages --index-url https://pypi.tuna.tsinghua.edu.cn/simple; else python3 -m pip install --no-index --find-links /opt/nonebot2/wheels --break-system-packages -r /opt/nonebot2/requirements-min.txt || (python3 -m pip install --break-system-packages --no-cache-dir uv==0.13.12 -i https://pypi.tuna.tsinghua.edu.cn/simple && cd /opt/nonebot2 && /usr/local/bin/uv pip install --python /usr/bin/python3 --break-system-packages --no-cache -r /opt/nonebot2/requirements-min.txt -i https://pypi.tuna.tsinghua.edu.cn/simple); fi; python3 -c \"import nonebot\" 2>/dev/null || python3 -m pip install --no-index --find-links /opt/nonebot2/wheels --break-system-packages -r /opt/nonebot2/requirements-min.txt || python3 -m pip install --find-links /opt/nonebot2/wheels --break-system-packages --no-cache-dir -r /opt/nonebot2/requirements-min.txt -i https://pypi.tuna.tsinghua.edu.cn/simple",
+        "timeout": 1800
+      }
+    ]
+  },
+  "run": {
+    "workdir": "/opt/nonebot2",
+    "cmd": "/usr/bin/python3 bot.py",
+    "env": {
+      "PORT": "${PORT}"
+    }
+  },
+  "ports": [
+    {
+      "name": "webui",
+      "default": 6187,
+      "probe": "/"
+    }
+  ],
+  "health": {
+    "type": "http",
+    "port": "webui",
+    "path": "/",
+    "expect": 200,
+    "interval": 5,
+    "timeout": 3
+  },
+  "requires": {
+    "rootfs": "ubuntu-24.04",
+    "memory_mb": 256,
+    "disk_mb": 300
+  },
+  "extras": [],
+  "tools": []
+}

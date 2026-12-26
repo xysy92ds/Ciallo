@@ -1,0 +1,54 @@
+{
+  "id": "astrbot",
+  "name": "AstrBot",
+  "version": "4.30.3",
+  "kind": "python",
+  "install": {
+    "steps": [
+      {
+        "run": "python3 /opt/astrbot/install_uv.py || echo uv-bootstrap-skip",
+        "timeout": 120
+      },
+      {
+        "run": "export UV_LINK_MODE=copy; UV=/usr/bin/uv; [ -x \"$UV\" ] || UV=/usr/local/bin/uv; [ -x \"$UV\" ] || UV=\"$(command -v uv 2>/dev/null)\"; if [ -n \"$UV\" ] && [ -x \"$UV\" ]; then echo \"[arkstar] deps via uv: $UV (link-mode=copy)\"; \"$UV\" pip install --no-index --find-links /opt/astrbot/wheels -r /opt/astrbot/requirements-min.txt --system --break-system-packages --link-mode=copy || \"$UV\" pip install --find-links /opt/astrbot/wheels -r /opt/astrbot/requirements-min.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple --system --break-system-packages --link-mode=copy; else echo \"[arkstar] uv missing, fallback pip\"; python3 -m pip install --no-index --find-links /opt/astrbot/wheels --break-system-packages -r /opt/astrbot/requirements-min.txt || python3 -m pip install --find-links /opt/astrbot/wheels --break-system-packages --no-cache-dir -r /opt/astrbot/requirements-min.txt -i https://pypi.tuna.tsinghua.edu.cn/simple; fi; python3 -c \"import aiohttp\" 2>/dev/null || python3 -m pip install --no-index --find-links /opt/astrbot/wheels --break-system-packages -r /opt/astrbot/requirements-min.txt || python3 -m pip install --find-links /opt/astrbot/wheels --break-system-packages --no-cache-dir -r /opt/astrbot/requirements-min.txt -i https://pypi.tuna.tsinghua.edu.cn/simple",
+        "timeout": 1800
+      },
+      {
+        "run": "python3 -c \"import sysconfig,pathlib;pathlib.Path(sysconfig.get_paths()['purelib'],'astrbot.pth').write_text('/opt/astrbot\\n')\"",
+        "timeout": 60
+      }
+    ]
+  },
+  "run": {
+    "workdir": "/opt/astrbot",
+    "cmd": "/usr/bin/python3 main.py",
+    "env": {
+      "ASTRBOT_DASHBOARD_PORT": "${PORT}"
+    }
+  },
+  "ports": [
+    {
+      "name": "webui",
+      "default": 6185,
+      "probe": "/"
+    }
+  ],
+  "health": {
+    "type": "http",
+    "port": "webui",
+    "path": "/",
+    "expect": 200,
+    "interval": 10,
+    "timeout": 3
+  },
+  "requires": {
+    "rootfs": "ubuntu-24.04",
+    "memory_mb": 768,
+    "disk_mb": 1200
+  },
+  "tools": [
+    "grab_image",
+    "send_qq",
+    "device_status"
+  ]
+}

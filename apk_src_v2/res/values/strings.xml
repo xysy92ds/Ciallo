@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ciallo</string>
+    <string name="a11y_desc">已禁用</string>
+    <string name="a11y_summary">已禁用</string>
+</resources>

@@ -1,0 +1,41 @@
+{
+  "id": "yunzai",
+  "name": "Trss-Yunzai（OneBot v11）",
+  "version": "3.1.3",
+  "kind": "node",
+
+  "install": {
+    "steps": [
+      { "run": "sh /opt/yunzai/install-node.sh", "timeout": 1800 },
+      { "run": "sh /opt/yunzai/install-redis.sh", "timeout": 1200 },
+      { "run": "sh /opt/yunzai/verify-install.sh", "timeout": 600 }
+    ]
+  },
+
+  "run": {
+    "workdir": "/opt/yunzai",
+    "cmd": "sh /opt/yunzai/start.sh",
+    "env": { "YUNZAI_PORT": "${PORT}" }
+  },
+
+  "ports": [
+    { "name": "webui", "default": 6230, "probe": "/status" }
+  ],
+
+  "health": {
+    "type": "http",
+    "port": "webui",
+    "path": "/status",
+    "expect": 200,
+    "interval": 10,
+    "timeout": 3
+  },
+
+  "requires": {
+    "rootfs": "ubuntu-22.04",
+    "memory_mb": 512,
+    "disk_mb": 600
+  },
+
+  "tools": ["grab_image", "send_qq", "device_status"]
+}
