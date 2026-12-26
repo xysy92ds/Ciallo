@@ -2462,36 +2462,48 @@ public final class Frameworks {
                     File parent = gai.getParentFile();
                     if (parent != null) parent.mkdirs();
                     writeText(gai, (cur.length() > 0 ? (cur.endsWith("\n") ? cur : cur + "\n") : "")
-                            + "\n# Arkstar Lite: prefer IPv4 for unreliable mobile IPv6\n"
+                            + "\n# Ciallo: prefer IPv4 for unreliable mobile IPv6\n"
                             + "precedence ::ffff:0:0/96  100\n");
                     android.util.Log.i("botagent", "网络偏好：已写入 IPv4 优先 gai.conf");
                 }
             } catch (Throwable ignored) {
             }
-            // 2) Python: getaddrinfo 结果里 AF_INET 排前（覆盖 httpx / openai 等异步客户端）
-            String py = "# ARKSTAR_IPV4_PREFER\n"
-                    + "import socket as _ark_socket\n"
-                    + "_ark_orig_gai = _ark_socket.getaddrinfo\n"
-                    + "def _ark_gai(*args, **kwargs):\n"
-                    + "    res = _ark_orig_gai(*args, **kwargs)\n"
-                    + "    try:\n"
-                    + "        res = sorted(res, key=lambda x: 0 if x[0] == _ark_socket.AF_INET else 1)\n"
-                    + "    except Exception:\n"
-                    + "        pass\n"
-                    + "    return res\n"
-                    + "_ark_socket.getaddrinfo = _ark_gai\n";
-            String[] dirs = new String[]{
-                    "usr/local/lib/python3.12/dist-packages",
-                    "usr/lib/python3/dist-packages",
-                    "usr/lib/python3.12/dist-packages"
+            // 2) Python: 外部域名只返回 AF_INET，彻底避开会 TLS reset 的 IPv6 路径。
+            //    必须写到 /usr/lib/python3.12/sitecustomize.py —— 系统自带的 sitecustomize
+            //    会遮蔽 dist-packages 里的同名文件（之前修过但没生效的原因）。
+            String py = "# ARKSTAR_IPV4_ONLY_V2\n"
+                    + "try:\n"
+                    + "    import socket as _ark_socket\n"
+                    + "    _ark_orig_gai = _ark_socket.getaddrinfo\n"
+                    + "    def _ark_gai(host, port, family=0, type=0, proto=0, flags=0):\n"
+                    + "        res = _ark_orig_gai(host, port, family, type, proto, flags)\n"
+                    + "        try:\n"
+                    + "            if family == _ark_socket.AF_INET6:\n"
+                    + "                return res\n"
+                    + "            if host in (None, '', 'localhost', '127.0.0.1', '::1'):\n"
+                    + "                return res\n"
+                    + "            v4 = [x for x in res if x[0] == _ark_socket.AF_INET]\n"
+                    + "            if v4:\n"
+                    + "                return v4\n"
+                    + "        except Exception:\n"
+                    + "            pass\n"
+                    + "        return res\n"
+                    + "    _ark_socket.getaddrinfo = _ark_gai\n"
+                    + "except Exception:\n"
+                    + "    pass\n";
+            String[] files = new String[]{
+                    "usr/lib/python3.12/sitecustomize.py",
+                    "usr/local/lib/python3.12/dist-packages/sitecustomize.py",
+                    "usr/lib/python3/dist-packages/sitecustomize.py",
+                    "usr/lib/python3.12/dist-packages/sitecustomize.py"
             };
-            for (int i = 0; i < dirs.length; i++) {
+            for (int i = 0; i < files.length; i++) {
                 try {
-                    File d = new File(root, dirs[i]);
-                    if (!d.isDirectory()) continue;
-                    File sc = new File(d, "sitecustomize.py");
+                    File sc = new File(root, files[i]);
+                    File d = sc.getParentFile();
+                    if (d == null || !d.isDirectory()) continue;
                     String cur = sc.isFile() ? readText(sc) : "";
-                    if (cur.contains("ARKSTAR_IPV4_PREFER")) continue;
+                    if (cur.contains("ARKSTAR_IPV4_ONLY_V2")) continue;
                     writeText(sc, (cur.length() > 0 ? (cur.endsWith("\n") ? cur : cur + "\n") : "") + py);
                     android.util.Log.i("botagent", "网络偏好：已写入 " + sc.getAbsolutePath());
                 } catch (Throwable ignored) {

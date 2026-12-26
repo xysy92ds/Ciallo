@@ -1,10 +1,10 @@
 {
-  "version": "1.0.1",
-  "code": 3001,
+  "version": "1.0.2",
+  "code": 3002,
   "name": "Ciallo",
-  "notes": "修复 AstrBot 面板内文件选择（插件 zip / 备份上传）；「本地导入」改名为「本地框架包」并说明用途。",
+  "notes": "修复部分网络下 AstrBot 调模型报 APIConnectionError：Python 外部域名强制 IPv4（写入系统 sitecustomize，避开 IPv6 TLS reset）。",
   "apk": "https://github.com/Yehua-1145/Arkstar-Host/releases",
   "hot": "",
   "page": "https://github.com/Yehua-1145/Arkstar-Host/releases",
-  "versionCode": 3001
+  "versionCode": 3002
 }
