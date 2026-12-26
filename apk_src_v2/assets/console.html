@@ -339,13 +339,14 @@ body.theme-gold header .avatar{animation:breathe 3.2s ease-in-out infinite}
     <div class="seg">
       <button class="on" data-mk="astrbot">AstrBot 市场</button>
       <button data-mk="koishi">Koishi 市场</button>
-      <button data-mk="local">本地导入</button>
+      <button data-mk="local">本地框架包</button>
     </div>
 
     <div class="mkpane on" id="mk-pane-astrbot">
       <div class="card">
         <div class="card-head"><h2>AstrBot 插件市场</h2><span class="badge" id="pm-market-note"></span></div>
         <div class="hint" style="margin-top:0">来源：AstrBot 官方市场。AstrBot 正在运行时由它安装；未运行时由宿主代装，重启框架后生效。</div>
+        <div class="hint">本地插件 zip 或 AstrBot 备份：点下方「打开 AstrBot 面板」，在插件/备份页上传文件即可；本版已修复面板内文件选择。</div>
         <div class="search">
           <input id="pm-q" type="search" placeholder="搜索插件：名称 / 作者 / 关键词" autocomplete="off" spellcheck="false">
           <button type="button" id="pm-search">搜索</button>
@@ -394,7 +395,8 @@ body.theme-gold header .avatar{animation:breathe 3.2s ease-in-out infinite}
     <div class="mkpane" id="mk-pane-local">
       <div class="card">
         <div class="card-head"><h2>本地导入框架包</h2></div>
-        <div class="hint" style="margin-top:0">把 .fwpkg 放到 Download/Ciallo/ 目录，或点「选择框架包」。和上面的市场安装互不影响。</div>
+        <div class="hint" style="margin-top:0">这里只导入 .fwpkg 框架包，不是 AstrBot 插件或备份。把 .fwpkg 放到 Download/Ciallo/ 目录，或点「选择框架包」。</div>
+        <div class="hint">AstrBot 插件和备份：点「框架 → AstrBot → 打开面板」，在面板的插件/备份页选择手机里的文件上传即可（本版已支持文件选择）。</div>
         <div class="actions">
           <button class="ghost" id="mk-pick">选择框架包</button>
           <button class="ghost" id="mk-scan">刷新可导入</button>

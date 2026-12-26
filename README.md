@@ -11,6 +11,7 @@ Ciallo（原 Arkstar Lite）保留 Arkstar Host 的框架宿主能力，但去�
 - **开箱即用**：PRoot Ubuntu、运行时、NapCat、四个框架都在 APK 里，只有 Linux QQ 安装包由用户自己导入。
 - **插件市场**：AstrBot 市场、Koishi 市场、本地 `.fwpkg` 框架导入。
 - **统一配置**：一个扫码入口；一份模型 Key（支持自动检测服务商可用模型）；AstrBot 卡片可检查/触发更新。
+- **面板文件上传**：AstrBot 面板内可直接选择手机文件（插件 zip、备份上传/导入）；「插件 → 本地框架包」只用于 .fwpkg 框架包。
 - **保活与自愈**：前台服务 + 唤醒锁 + 电池白名单 + 定时看门狗；控制台显示后台状态并直达系统设置。
 - **外观**：四套角色主题（晴空 / 桃桃 / 雪白 / 暖阳），默认第三套「雪白」。设置里「主题与图标」可同时切换界面配色和桌面图标（四套图标随包内置）。
 - **名字/图标**：应用显示名已改为 Ciallo；内部包名保持 `com.arkstar.lite`、签名保持不变，因此旧版 Arkstar Lite 可直接覆盖安装，无需卸载，QQ 登录、模型 Key、框架数据都保留。
@@ -25,9 +26,9 @@ Ciallo（原 Arkstar Lite）保留 Arkstar Host 的框架宿主能力，但去�
 
 ## 安装
 
-APK 在 [Releases](https://github.com/xysy92ds/Ciallo/releases/tag/v1.0.0) 里；也可以直接安装本地已构建的 `Ciallo.apk`。
+APK 在 [Releases](https://github.com/xysy92ds/Ciallo/releases) 里；也可以直接安装本地已构建的 `Ciallo.apk`。
 
-- 版本：Ciallo 1.0.0（versionCode 3000）
+- 版本：Ciallo 1.0.1（versionCode 3001）
 - 签名：debug 本地签名（与 Arkstar Lite 2.x 同一证书）
 - 覆盖安装即可升级，不需要先删除旧版
 - 如果手机之前装的是其它签名的 Arkstar Host，需要先卸载旧版再安装

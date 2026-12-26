@@ -52,6 +52,10 @@ public class MainActivity extends Activity {
     android.widget.TextView nextBtn;
     boolean onConsole = false;
 
+    /** WebView 文件选择器（AstrBot 面板的插件/备份上传用）。 */
+    android.webkit.ValueCallback<android.net.Uri[]> fileChooserCallback;
+    static final int REQ_WEB_FILE = 4355;
+
     /** AstrBot 面板免登录：待注入到目标页 localStorage 的 token（仅一次）。 */
     volatile String pendingAuthToken = "";
     String panelAuthToken = "";
@@ -102,6 +106,7 @@ public class MainActivity extends Activity {
         web.setLayerType(Extension.perfWebviewLayer(this), null);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new PageClient(this));
+        web.setWebChromeClient(new ChromeClient(this));
         web.addJavascriptInterface(new Bridge(this), "Android");
         // 写一个 VERSION 文件，供 /api/update_check 比较版本
         try {
@@ -422,7 +427,89 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 原生底部导航：左「上一步」，中间「下一步」。 */
+    /** WebView 里的 <input type=file>：拉起系统文件选择器并回传 content://。 */
+    boolean openWebFileChooser(android.webkit.ValueCallback<android.net.Uri[]> callback,
+                               android.webkit.WebChromeClient.FileChooserParams params) {
+        try {
+            if (fileChooserCallback != null) {
+                try {
+                    fileChooserCallback.onReceiveValue(null);
+                } catch (Throwable ignored) {
+                }
+                fileChooserCallback = null;
+            }
+            fileChooserCallback = callback;
+            android.content.Intent i = new android.content.Intent(
+                    android.content.Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            try {
+                if (params != null
+                        && params.getMode() == android.webkit.WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    i.putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+            } catch (Throwable ignored) {
+            }
+            startActivityForResult(i, REQ_WEB_FILE);
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.i("botagent", "WebView 文件选择器失败 " + t);
+            fileChooserCallback = null;
+            if (callback != null) {
+                try {
+                    callback.onReceiveValue(null);
+                } catch (Throwable ignored) {
+                }
+            }
+            return false;
+        }
+    }
+
+    void finishWebFileChooser(int res, android.content.Intent data) {
+        android.webkit.ValueCallback<android.net.Uri[]> cb = fileChooserCallback;
+        fileChooserCallback = null;
+        if (cb == null) {
+            return;
+        }
+        android.net.Uri[] out = null;
+        try {
+            if (res == RESULT_OK && data != null) {
+                android.content.ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    java.util.ArrayList<android.net.Uri> list =
+                            new java.util.ArrayList<android.net.Uri>();
+                    for (int k = 0; k < clip.getItemCount(); k++) {
+                        android.net.Uri u = clip.getItemAt(k).getUri();
+                        if (u != null) list.add(u);
+                    }
+                    if (!list.isEmpty()) {
+                        out = list.toArray(new android.net.Uri[0]);
+                    }
+                } else if (data.getData() != null) {
+                    out = new android.net.Uri[]{data.getData()};
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            cb.onReceiveValue(out);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            if (fileChooserCallback != null) {
+                fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = null;
+            }
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
+    /** 原生底部导航：左「上一步」，中间「下一步」。 */    /** 原生底部导航：左「上一步」，中间「下一步」。 */
     private android.widget.FrameLayout buildNavBar() {
         float d = getResources().getDisplayMetrics().density;
 
@@ -1306,6 +1393,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, android.content.Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_WEB_FILE) {
+            finishWebFileChooser(res, data);
+            return;
+        }
         if (res != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -1422,6 +1513,22 @@ class FpsStart implements Runnable {
 }
 
 /** WebView 客户端：控制台加载失败时退回向导页。 */
+class ChromeClient extends android.webkit.WebChromeClient {
+
+    private final MainActivity act;
+
+    ChromeClient(MainActivity a) {
+        this.act = a;
+    }
+
+    @Override
+    public boolean onShowFileChooser(WebView webView,
+            android.webkit.ValueCallback<android.net.Uri[]> filePathCallback,
+            android.webkit.WebChromeClient.FileChooserParams fileChooserParams) {
+        return act.openWebFileChooser(filePathCallback, fileChooserParams);
+    }
+}
+
 class PageClient extends WebViewClient {
 
     private final MainActivity act;

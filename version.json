@@ -1,10 +1,10 @@
 {
-  "version": "1.0.0",
-  "code": 3000,
+  "version": "1.0.1",
+  "code": 3001,
   "name": "Ciallo",
-  "notes": "Ciallo 1.0.0：全新名字与四套主题图标/界面配色，默认第三套「雪白」；设置里可切换主题与桌面图标；日志/模型检测/更新按钮/AstrBot IPv4 修复一并保留。",
+  "notes": "修复 AstrBot 面板内文件选择（插件 zip / 备份上传）；「本地导入」改名为「本地框架包」并说明用途。",
   "apk": "https://github.com/Yehua-1145/Arkstar-Host/releases",
   "hot": "",
   "page": "https://github.com/Yehua-1145/Arkstar-Host/releases",
-  "versionCode": 3000
+  "versionCode": 3001
 }
